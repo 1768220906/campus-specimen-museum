@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小程序 · 科普文章列表 — 校园自然标本馆</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C27A2C',
+        'success': '#1B6E47',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E2',
+        'on-success-container': '#0A3D25',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDCBF',
+        'on-warning-container': '#4B2800',
+        'light-primary': '#00462D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1F5E43',
+        'light-on-primary-container': '#96D5B3',
+        'light-secondary': '#8C5000',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEAC5A',
+        'light-on-secondary-container': '#734100',
+        'light-tertiary': '#632B2C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7F4142',
+        'light-on-tertiary-container': '#FFB4B4',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F4',
+        'light-on-background': '#1B1C19',
+        'light-surface': '#FBF9F4',
+        'light-surface-dim': '#DBDAD5',
+        'light-surface-bright': '#FBF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EE',
+        'light-surface-container': '#F0EEE9',
+        'light-surface-container-high': '#EAE8E3',
+        'light-surface-container-highest': '#E4E2DD',
+        'light-on-surface': '#1B1C19',
+        'light-surface-variant': '#DBE5DD',
+        'light-on-surface-variant': '#404943',
+        'light-outline': '#707973',
+        'light-outline-variant': '#BFC9C1',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F1EC',
+        'light-inverse-primary': '#95D4B2',
+        'dark-primary': '#95D4B2',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#1F5E43',
+        'dark-on-primary-container': '#96D5B3',
+        'dark-secondary': '#FFB873',
+        'dark-on-secondary': '#4B2800',
+        'dark-secondary-container': '#935401',
+        'dark-on-secondary-container': '#FFD9BA',
+        'dark-tertiary': '#FFB3B2',
+        'dark-on-tertiary': '#541F21',
+        'dark-tertiary-container': '#7F4142',
+        'dark-on-tertiary-container': '#FFB4B4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131411',
+        'dark-on-background': '#E4E2DD',
+        'dark-surface': '#131411',
+        'dark-surface-dim': '#131411',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0E0C',
+        'dark-surface-container-low': '#1B1C19',
+        'dark-surface-container': '#1F201D',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#343532',
+        'dark-on-surface': '#E4E2DD',
+        'dark-surface-variant': '#404943',
+        'dark-on-surface-variant': '#BFC9C1',
+        'dark-outline': '#8A938C',
+        'dark-outline-variant': '#404943',
+        'dark-inverse-surface': '#E4E2DD',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#2C694E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Noto Sans SC"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', 'sans-serif'],
+        'label': ['"Noto Sans SC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,500&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../mp-science/Science.html" aria-label="返回科普活动" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">科普文章专栏</h1>
+      </div>
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface" aria-label="小程序胶囊菜单">
+        <span class="material-symbols-outlined text-[16px]">more_horiz</span>
+        <span class="w-px h-3 bg-light-outline-variant"></span>
+        <span class="material-symbols-outlined text-[16px]">adjust</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- 分类筛选条 -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+        <button type="button" class="inline-flex items-center whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">全部文章</button>
+        <button type="button" class="inline-flex items-center whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">古生物演化</button>
+        <button type="button" class="inline-flex items-center whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">植物制作</button>
+        <button type="button" class="inline-flex items-center whitespace-nowrap px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">昆虫生态</button>
+      </div>
+
+      <!-- 文章列表 -->
+      <section class="flex flex-col gap-gutter-md">
+        <a href="../mp-article-detail/ArticleDetail.html" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC2Bx0Y46A3TLNEHAkr_zaUElz7PvOku52plOxbXJFiMIJZRFmHlP2SZB07q6ChsVYxWsKYmVQYrO4zB6AbTpg2Z9-ycRCE0f3IyciZYg9DW_MxEmMR8OwFGWHUqFfmL3XT-KDj4IbyUTT2R79fjqUAQCmfrNiPJZH0fOp317WVx3CV8f6afKADx-eBMiYlWztfHPhcecA3xfsEMq-JFe8W-_IFtXdK2gXPh2OGxW0aU8JBIqMCnpNnqfftKsI" alt="三叶虫化石" class="w-full h-36 object-cover">
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-variant text-light-primary font-label text-label-sm" data-design-text-token="label-sm">古生物演化</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-12-08 · 1,428 浏览</span>
+            </div>
+            <h2 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">寒武纪海洋霸主：三叶虫如何留下五亿年的石化印记</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">揭秘寒武纪生命大爆发时期，三叶虫钙化背甲与泥沙掩埋成岩的演化奇迹。</p>
+          </div>
+        </a>
+
+        <a href="../mp-article-detail/ArticleDetail.html" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBW1FAbAJcdXH2oJ7Xi7l6JUiaJFm72cFKmyUfHlDvgaWZoG5zFZu7-oXj3l-OvCXsZLrTG_5yyWNKDIzJ1d4j5Dn4pxlcd7VZkHeYP1tZjKbP3ZmNWnap6jb8dt95DfCkhDc810Hj57jmjC57uN-mn-zW080eIlPPfi-MOJMdKycz8wMw-A9AdTZzT0rBrbeqZK39PCEltGWYR7kiKng4u_R6kfkAEqFYiUhq7aK2RxrUoznPuNb1m65c" alt="银杏腊叶标本" class="w-20 h-20 rounded-md object-cover border border-light-outline-variant shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-secondary" data-design-text-token="label-sm">植物制作</span>
+            <h2 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">腊叶标本压制全流程：锁住银杏的金秋叶色</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2026-11-26 · 964 浏览</span>
+          </div>
+        </a>
+      </section>
+
+      <!-- 分页加载更多 & 异常状态示例 -->
+      <div class="flex flex-col gap-gutter-sm">
+        <button type="button" class="w-full py-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-primary" data-design-text-token="label-md">加载更多文章（已展示 2 / 18 篇）</button>
+        <div class="rounded-md bg-light-surface-container-low border border-dashed border-light-outline-variant p-gutter-md flex items-center justify-between">
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">网络异常或无匹配文章时展示空状态与重试入口</span>
+          <button type="button" class="font-label text-label-sm text-light-primary shrink-0" data-design-text-token="label-sm">重新加载</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+</body></html>

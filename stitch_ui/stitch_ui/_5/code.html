@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小程序 · 标本详情 — 校园自然标本馆</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C27A2C',
+        'success': '#1B6E47',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E2',
+        'on-success-container': '#0A3D25',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDCBF',
+        'on-warning-container': '#4B2800',
+        'light-primary': '#00462D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1F5E43',
+        'light-on-primary-container': '#96D5B3',
+        'light-secondary': '#8C5000',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEAC5A',
+        'light-on-secondary-container': '#734100',
+        'light-tertiary': '#632B2C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7F4142',
+        'light-on-tertiary-container': '#FFB4B4',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F4',
+        'light-on-background': '#1B1C19',
+        'light-surface': '#FBF9F4',
+        'light-surface-dim': '#DBDAD5',
+        'light-surface-bright': '#FBF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EE',
+        'light-surface-container': '#F0EEE9',
+        'light-surface-container-high': '#EAE8E3',
+        'light-surface-container-highest': '#E4E2DD',
+        'light-on-surface': '#1B1C19',
+        'light-surface-variant': '#DBE5DD',
+        'light-on-surface-variant': '#404943',
+        'light-outline': '#707973',
+        'light-outline-variant': '#BFC9C1',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F1EC',
+        'light-inverse-primary': '#95D4B2',
+        'dark-primary': '#95D4B2',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#1F5E43',
+        'dark-on-primary-container': '#96D5B3',
+        'dark-secondary': '#FFB873',
+        'dark-on-secondary': '#4B2800',
+        'dark-secondary-container': '#935401',
+        'dark-on-secondary-container': '#FFD9BA',
+        'dark-tertiary': '#FFB3B2',
+        'dark-on-tertiary': '#541F21',
+        'dark-tertiary-container': '#7F4142',
+        'dark-on-tertiary-container': '#FFB4B4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131411',
+        'dark-on-background': '#E4E2DD',
+        'dark-surface': '#131411',
+        'dark-surface-dim': '#131411',
+        'dark-surface-bright': '#393936',
+        'dark-surface-container-lowest': '#0E0E0C',
+        'dark-surface-container-low': '#1B1C19',
+        'dark-surface-container': '#1F201D',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#343532',
+        'dark-on-surface': '#E4E2DD',
+        'dark-surface-variant': '#404943',
+        'dark-on-surface-variant': '#BFC9C1',
+        'dark-outline': '#8A938C',
+        'dark-outline-variant': '#404943',
+        'dark-inverse-surface': '#E4E2DD',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#2C694E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Noto Sans SC"', 'sans-serif'],
+        'body': ['"Noto Sans SC"', 'sans-serif'],
+        'label': ['"Noto Sans SC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,500&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-[884px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- 顶部上下文导航栏 -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../mp-specimens/Specimens.html" aria-label="返回标本列表" class="w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">标本详情</h1>
+      </div>
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface" aria-label="小程序胶囊菜单">
+        <span class="material-symbols-outlined text-[16px]">more_horiz</span>
+        <span class="w-px h-3 bg-light-outline-variant"></span>
+        <span class="material-symbols-outlined text-[16px]">adjust</span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg pb-28 flex flex-col gap-section">
+      <!-- 状态演示切换条（供审稿演示） -->
+      <section aria-label="标本状态演示" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-sm text-light-on-surface-variant shrink-0" data-design-text-token="label-sm">状态演示</span>
+        <div class="flex items-center gap-gutter-xs overflow-x-auto">
+          <button type="button" data-demo-status="borrowable" class="demo-status-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">可借用</button>
+          <button type="button" data-demo-status="display" class="demo-status-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">仅馆内展陈</button>
+          <button type="button" data-demo-status="out" class="demo-status-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">已借完</button>
+          <button type="button" data-demo-status="offline" class="demo-status-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">已下架</button>
+        </div>
+      </section>
+
+      <!-- 多图展示区 -->
+      <section aria-label="标本高清图集" class="flex flex-col gap-gutter-sm">
+        <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container">
+          <img id="main-specimen-img" src="https://lh3.googleusercontent.com/aida/ALJJyrB7Ae0l-GIp6Vy1-fMcKRqE1_yssX2xRsVU3LuIgX_JvXvUB77yNvwcnT3s3sXYbp5aDt-YNnzj8Fx2kFcLS56gIOOuSaBb-AqdLh7aNIHOocXhnTPtFf7vYm8eN3G-4bZ40WfwreARR0bNkoGIWInklhCjbaVd7HMs85MubFt4Bq-z7gbRfqYnbH93KuUeKUR0n3ropf7wPYW4hS2X8TR3BjQGRwj7MA9ppuSoNrIDq3T6O8jQeJSawjQ" alt="银杏腊叶标本高清图" class="w-full h-64 object-cover">
+          <span id="img-counter" class="absolute bottom-3 left-3 px-gutter-sm py-gutter-xs rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1 / 3 · 点击查看大图</span>
+          <button id="btn-open-lightbox" type="button" aria-label="放大查看标本图片" class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">zoom_in</span>
+          </button>
+        </div>
+        <!-- 多图缩略图切换 -->
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" data-img="../../images/specimen_ginkgo.jpg" data-idx="1" class="thumb-btn rounded-md overflow-hidden border-2 border-light-primary">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB7Ae0l-GIp6Vy1-fMcKRqE1_yssX2xRsVU3LuIgX_JvXvUB77yNvwcnT3s3sXYbp5aDt-YNnzj8Fx2kFcLS56gIOOuSaBb-AqdLh7aNIHOocXhnTPtFf7vYm8eN3G-4bZ40WfwreARR0bNkoGIWInklhCjbaVd7HMs85MubFt4Bq-z7gbRfqYnbH93KuUeKUR0n3ropf7wPYW4hS2X8TR3BjQGRwj7MA9ppuSoNrIDq3T6O8jQeJSawjQ" alt="银杏正面全株" class="w-full h-14 object-cover">
+          </button>
+          <button type="button" data-img="../../images/specimen_butterfly.jpg" alt data-idx="2" class="thumb-btn rounded-md overflow-hidden border border-light-outline-variant opacity-75">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBMHq6i_xnk6oPqhvWcT0E_XoJ2PkZnUATCO29vcBtmR8VJtjkU2hza8RSW-yWD9fGK9qfgOsbTOh5lVb6C9j7aBDX0EvoTSplPk9hsaYMo6I2preb-zLJ_dvF-D1mPCHW3wMGSud0gGHCWwv4wa0_Ty_VWGm9n7a58duJ8KXqrsmkPw_S3zFhbzDalz_FYe7U-2AIR6MdTM_1hXFAcKm2aMQOBxgp2WvX7F0hhakhtIuZu8GS8Kk2gRbBUGtI" alt="叶脉细节局部" class="w-full h-14 object-cover">
+          </button>
+          <button type="button" data-img="../../images/specimen_amethyst.jpg" data-idx="3" class="thumb-btn rounded-md overflow-hidden border border-light-outline-variant opacity-75">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWgrrSeCOe57vSKB7sakfZDtJfrJPVBjJc7Xh0G86tN2P1Ukyhb3UodmqmICQxzTdoVw0gfTz7ShLKa0aSt_u2xzZNvqZOTrNzdKJ47ttNYzz_sOuvJzwTlJ2FATgnSfsJ11g15kxLB7H4klT9xLgCJdnDgbjyqHhSg-6h9HckxK_mi2AnKBZvnQPgFxDCFwcS_996JjhyHuK-qJeg4zI9SvqdIYUr4e4swjY2CkJwK3vreO2jopsMaaMi2w" alt="台纸标签档案" class="w-full h-14 object-cover">
+          </button>
+        </div>
+      </section>
+
+      <!-- 核心身份与状态卡片 -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-light-primary bg-light-surface-variant px-gutter-sm py-gutter-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">SP-PLT-0108</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">植物标本</span>
+            </div>
+            <h2 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">银杏腊叶标本</h2>
+            <p class="font-headline italic text-body-md text-light-on-surface-variant text-balance" data-design-text-token="body-md">Ginkgo biloba L. · 别名：白果树、公孙树</p>
+          </div>
+          <span id="specimen-status-badge" class="shrink-0 inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">可借 · 余 4 件</span>
+        </div>
+
+        <!-- 采集与保存档案网格 -->
+        <dl class="grid grid-cols-2 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">采集地点</dt>
+            <dd class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">青麓大学东区植物园</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">采集时间</dt>
+            <dd class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">2025-10-18</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">采集人员</dt>
+            <dd class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">张明德 教授</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">保存方式</dt>
+            <dd class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">台纸压制 · 干燥柜</dd>
+          </div>
+          <div class="col-span-2 flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">标本来源</dt>
+            <dd class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">校园野外采集 · 生命科学学院教学标本室移交</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 形态特征、科学价值与科普介绍 -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">形态特征</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            叶片呈扇形，具多数叉状并列细脉，秋季转为金黄色；本件标本完整保留短枝簇生叶序及叶柄基部特征。
+          </p>
+        </div>
+        <div class="flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">科学价值</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            银杏为中生代孑遗裸子植物，素有“活化石”之称，其叉状脉序与短枝结构是研究种子植物系统演化的关键教学对照材料。
+          </p>
+        </div>
+        <div class="flex flex-col gap-gutter-xs pt-gutter-md border-t border-light-outline-variant">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">科普介绍</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            每年十月下旬校园银杏叶由绿转金，馆藏本件腊叶标本记录了完整秋季物候形态，适合生态学与植物学入门导览。
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 高清大图预览弹窗 -->
+    <div id="lightbox-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/90 flex flex-col items-center justify-center p-page-margin gap-gutter-md">
+      <div class="w-full max-w-[360px] flex items-center justify-between text-light-inverse-on-surface">
+        <span id="lightbox-caption" class="font-mono text-mono-sm" data-design-text-token="mono-sm">1 / 3 · 高清标本影像</span>
+        <button id="btn-close-lightbox" type="button" aria-label="关闭大图" class="w-8 h-8 rounded-full bg-light-inverse-on-surface/20 inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <img id="lightbox-img" src="https://lh3.googleusercontent.com/aida/ALJJyrB7Ae0l-GIp6Vy1-fMcKRqE1_yssX2xRsVU3LuIgX_JvXvUB77yNvwcnT3s3sXYbp5aDt-YNnzj8Fx2kFcLS56gIOOuSaBb-AqdLh7aNIHOocXhnTPtFf7vYm8eN3G-4bZ40WfwreARR0bNkoGIWInklhCjbaVd7HMs85MubFt4Bq-z7gbRfqYnbH93KuUeKUR0n3ropf7wPYW4hS2X8TR3BjQGRwj7MA9ppuSoNrIDq3T6O8jQeJSawjQ" alt="标本高清大图" class="w-full max-w-[360px] rounded-lg object-contain max-h-[618px]" data-stitch-vh="max-h-[618px]===max-h-[70vh]">
+    </div>
+
+    <!-- 底部固定操作栏 -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-page-margin py-gutter-md flex items-center gap-gutter-md">
+      <!-- COMPONENT: button-icon -->
+      <button id="btn-fav-specimen" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="已收藏标本" class="inline-flex flex-col items-center justify-center px-gutter-md py-gutter-xs rounded-md bg-light-surface-container-low text-light-primary border border-light-outline-variant shrink-0">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">bookmark</span>
+        <span id="fav-specimen-text" class="font-label text-label-sm" data-design-text-token="label-sm">已收藏</span>
+      </button>
+
+      <!-- COMPONENT: button-primary -->
+      <a id="btn-apply-borrow" href="../mp-borrow-apply/BorrowApply.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment_return</span>
+        <span id="apply-borrow-text" data-design-text-token="label-lg">申请借用标本</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var mainImg = document.getElementById('main-specimen-img');
+      var imgCounter = document.getElementById('img-counter');
+      var lightbox = document.getElementById('lightbox-modal');
+      var lightboxImg = document.getElementById('lightbox-img');
+      var lightboxCaption = document.getElementById('lightbox-caption');
+      var currentIdx = '1';
+
+      document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var src = btn.getAttribute('data-img');
+          currentIdx = btn.getAttribute('data-idx');
+          mainImg.src = src;
+          lightboxImg.src = src;
+          imgCounter.textContent = currentIdx + ' / 3 · 点击查看大图';
+          lightboxCaption.textContent = currentIdx + ' / 3 · 高清标本影像';
+          document.querySelectorAll('.thumb-btn').forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'thumb-btn rounded-md overflow-hidden border-2 border-light-primary'
+              : 'thumb-btn rounded-md overflow-hidden border border-light-outline-variant opacity-75';
+          });
+        });
+      });
+
+      document.getElementById('btn-open-lightbox').addEventListener('click', function () { lightbox.hidden = false; });
+      mainImg.addEventListener('click', function () { lightbox.hidden = false; });
+      document.getElementById('btn-close-lightbox').addEventListener('click', function () { lightbox.hidden = true; });
+
+      var badge = document.getElementById('specimen-status-badge');
+      var applyBtn = document.getElementById('btn-apply-borrow');
+      var applyText = document.getElementById('apply-borrow-text');
+      var states = {
+        borrowable: { badge: '可借 · 余 4 件', badgeCls: 'bg-success-container text-on-success-container', btnText: '申请借用标本', disabled: false },
+        display: { badge: '仅馆内展陈', badgeCls: 'bg-light-surface-container-low text-light-on-surface border border-light-outline-variant', btnText: '仅馆内展陈 · 不可借用', disabled: true },
+        out: { badge: '已借完 · 余 0 件', badgeCls: 'bg-warning-container text-on-warning-container', btnText: '当前库存已借完', disabled: true },
+        offline: { badge: '已下架 · 暂不开放', badgeCls: 'bg-light-error-container text-light-on-error-container', btnText: '该标本已下架', disabled: true }
+      };
+
+      document.querySelectorAll('.demo-status-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-demo-status');
+          var st = states[key];
+          document.querySelectorAll('.demo-status-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'demo-status-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
+              : 'demo-status-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm';
+          });
+          badge.textContent = st.badge;
+          badge.className = 'shrink-0 inline-flex items-center whitespace-nowrap px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums ' + st.badgeCls;
+          applyText.textContent = st.btnText;
+          if (st.disabled) {
+            applyBtn.removeAttribute('href');
+            applyBtn.setAttribute('aria-disabled', 'true');
+            applyBtn.className = 'flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-surface-container text-light-on-surface-variant font-label text-label-lg cursor-not-allowed';
+          } else {
+            applyBtn.setAttribute('href', '../mp-borrow-apply/BorrowApply.html');
+            applyBtn.removeAttribute('aria-disabled');
+            applyBtn.className = 'flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label text-label-lg';
+          }
+        });
+      });
+    })();
+  </script>
+</body></html>

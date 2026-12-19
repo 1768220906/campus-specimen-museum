@@ -2,11 +2,17 @@
 
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BorrowingController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\OperationLogController;
 use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\ScienceArticleController;
 use App\Http\Controllers\Admin\SpecimenCategoryController;
 use App\Http\Controllers\Admin\SpecimenController;
 use App\Http\Controllers\Admin\SystemSettingController;
@@ -250,4 +256,93 @@ Route::middleware('auth.admin')->group(function (): void {
     Route::post('/activity-registrations/{id}/attendance', [ActivityController::class, 'recordAttendance'])
         ->whereNumber('id')
         ->middleware('perm:activity.attendance');
+
+    // Admin Science Article Categories & Articles (A-ART-01..11)
+    Route::get('/article-categories', [ScienceArticleController::class, 'categories'])
+        ->middleware('perm:article_category.view');
+    Route::post('/article-categories', [ScienceArticleController::class, 'storeCategory'])
+        ->middleware('perm:article_category.create');
+    Route::patch('/article-categories/{id}', [ScienceArticleController::class, 'updateCategory'])
+        ->whereNumber('id')
+        ->middleware('perm:article_category.update');
+    Route::delete('/article-categories/{id}', [ScienceArticleController::class, 'destroyCategory'])
+        ->whereNumber('id')
+        ->middleware('perm:article_category.delete');
+
+    Route::get('/articles', [ScienceArticleController::class, 'index'])
+        ->middleware('perm:article.view');
+    Route::get('/articles/{id}', [ScienceArticleController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:article.view');
+    Route::post('/articles', [ScienceArticleController::class, 'store'])
+        ->middleware('perm:article.create');
+    Route::patch('/articles/{id}', [ScienceArticleController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('perm:article.update');
+    Route::patch('/articles/{id}/status', [ScienceArticleController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->middleware('perm:article.status');
+    Route::delete('/articles/{id}', [ScienceArticleController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('perm:article.delete');
+    Route::get('/articles/{id}/engagement', [ScienceArticleController::class, 'engagement'])
+        ->whereNumber('id')
+        ->middleware('perm:article.engagement');
+
+    // Admin Announcements (A-ANN-01..06)
+    Route::get('/announcements', [AnnouncementController::class, 'index'])
+        ->middleware('perm:announcement.view');
+    Route::get('/announcements/{id}', [AnnouncementController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:announcement.view');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])
+        ->middleware('perm:announcement.create');
+    Route::patch('/announcements/{id}', [AnnouncementController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('perm:announcement.update');
+    Route::patch('/announcements/{id}/status', [AnnouncementController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->middleware('perm:announcement.status');
+    Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('perm:announcement.delete');
+
+    // Admin Banners (A-BAN-01..06)
+    Route::get('/banners', [BannerController::class, 'index'])
+        ->middleware('perm:banner.view');
+    Route::post('/banners', [BannerController::class, 'store'])
+        ->middleware('perm:banner.create');
+    Route::put('/banners/sort', [BannerController::class, 'sort'])
+        ->middleware('perm:banner.sort');
+    Route::patch('/banners/{id}', [BannerController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('perm:banner.update');
+    Route::patch('/banners/{id}/status', [BannerController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->middleware('perm:banner.status');
+    Route::delete('/banners/{id}', [BannerController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('perm:banner.delete');
+
+    // Admin Notifications (Read-Only, A-NOT-01..03)
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->middleware('perm:notification.view');
+    Route::get('/notifications/stats', [NotificationController::class, 'stats'])
+        ->middleware('perm:notification.stats');
+    Route::get('/notifications/{id}', [NotificationController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:notification.view');
+
+    // Admin Operation Logs (Read-Only, A-LOG-01..02)
+    Route::get('/operation-logs', [OperationLogController::class, 'index'])
+        ->middleware('perm:operation_log.view');
+    Route::get('/operation-logs/{id}', [OperationLogController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:operation_log.view');
+
+    // Admin Dashboard & Statistics (A-STAT-01..02)
+    Route::get('/dashboard', [DashboardController::class, 'overview'])
+        ->middleware('perm:dashboard.view');
+    Route::get('/statistics', [DashboardController::class, 'statistics'])
+        ->middleware('perm:statistics.view');
 });

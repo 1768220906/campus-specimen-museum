@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\Admin\BorrowingController as AdminBorrowingController;
 use App\Http\Controllers\User\ActivityController as UserActivityController;
+use App\Http\Controllers\User\AnnouncementController as UserAnnouncementController;
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\BorrowingController as UserBorrowingController;
+use App\Http\Controllers\User\NotificationController as UserNotificationController;
+use App\Http\Controllers\User\PublicController;
+use App\Http\Controllers\User\ScienceArticleController as UserScienceArticleController;
 use App\Http\Controllers\User\SpecimenController;
 use App\Http\Controllers\User\UserProfileController;
 use App\Http\Controllers\User\VisitReservationController as UserVisitReservationController;
@@ -85,6 +89,31 @@ Route::get('specimens/search', [SpecimenController::class, 'search']);
 Route::get('specimens/{id}', [SpecimenController::class, 'show'])->whereNumber('id')->middleware('auth.mini:optional');
 Route::post('specimens/{id}/favorite', [SpecimenController::class, 'favorite'])->whereNumber('id')->middleware('auth.mini:required');
 Route::delete('specimens/{id}/favorite', [SpecimenController::class, 'unfavorite'])->whereNumber('id')->middleware('auth.mini:required');
+
+// Public Home, Banners & Settings (U-PUB-01..03)
+Route::get('home', [PublicController::class, 'home'])->middleware('auth.mini:optional');
+Route::get('banners', [PublicController::class, 'banners']);
+Route::get('public/settings', [PublicController::class, 'settings']);
+
+// Science Articles (U-ART-01..05)
+Route::get('article-categories', [UserScienceArticleController::class, 'categories']);
+Route::get('articles', [UserScienceArticleController::class, 'index']);
+Route::get('articles/{id}', [UserScienceArticleController::class, 'show'])->whereNumber('id')->middleware('auth.mini:optional');
+Route::post('articles/{id}/favorite', [UserScienceArticleController::class, 'favorite'])->whereNumber('id')->middleware('auth.mini:required');
+Route::delete('articles/{id}/favorite', [UserScienceArticleController::class, 'unfavorite'])->whereNumber('id')->middleware('auth.mini:required');
+
+// Announcements (U-ANN-01..02)
+Route::get('announcements', [UserAnnouncementController::class, 'index']);
+Route::get('announcements/{id}', [UserAnnouncementController::class, 'show'])->whereNumber('id');
+
+// User Notifications (U-NOT-01..05)
+Route::prefix('notifications')->middleware('auth.mini:required')->group(function (): void {
+    Route::get('/', [UserNotificationController::class, 'index']);
+    Route::get('unread-count', [UserNotificationController::class, 'unreadCount']);
+    Route::post('read-all', [UserNotificationController::class, 'markAllRead']);
+    Route::get('{id}', [UserNotificationController::class, 'show'])->whereNumber('id');
+    Route::post('{id}/read', [UserNotificationController::class, 'markRead'])->whereNumber('id');
+});
 
 // Admin API Routes (/api/v1/admin/*)
 Route::prefix('admin')->group(base_path('routes/admin.php'));

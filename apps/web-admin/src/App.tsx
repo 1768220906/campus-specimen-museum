@@ -29,7 +29,23 @@ import { getDefaultRoute } from './config/navigation';
 import { ApiError } from './lib/http';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { SpecimensPage } from './pages/SpecimensPage';
+import { SpecimenFormPage } from './pages/SpecimenFormPage';
+import { SpecimenCategoriesPage } from './pages/SpecimenCategoriesPage';
+import { InventoryPage } from './pages/InventoryPage';
+import { ReservationsPage } from './pages/ReservationsPage';
+import { ReservationDetailPage } from './pages/ReservationDetailPage';
+import { BorrowingsPage } from './pages/BorrowingsPage';
+import { BorrowingDetailPage } from './pages/BorrowingDetailPage';
+import { ContentPage } from './pages/ContentPage';
+import { ActivityFormPage } from './pages/ActivityFormPage';
+import { ArticleFormPage } from './pages/ArticleFormPage';
+import { ActivityRegistrationsPage } from './pages/ActivityRegistrationsPage';
+import { AnnouncementsPage } from './pages/AnnouncementsPage';
+import { UsersPage } from './pages/UsersPage';
+import { UserDetailPage } from './pages/UserDetailPage';
+import { RbacRolesPage } from './pages/RbacRolesPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 const queryClient = new QueryClient({
@@ -207,32 +223,6 @@ function ScrollToTop() {
   return null;
 }
 
-function PlaceholderRoute({
-  permission,
-  title,
-  prototype,
-  batch,
-  description,
-}: {
-  permission: string[];
-  title: string;
-  prototype: string;
-  batch: string;
-  description: string;
-}) {
-  return (
-    <RequirePermission anyOf={permission}>
-      <PlaceholderPage
-        title={title}
-        prototype={prototype}
-        batch={batch}
-        description={description}
-        permissions={permission}
-      />
-    </RequirePermission>
-  );
-}
-
 function AppRoutes() {
   return (
     <>
@@ -253,251 +243,171 @@ function AppRoutes() {
               }
             />
 
-            {/* WA-2: 标本、分类、库存与预约 */}
+            {/* WA-2: 标本、分类与库存 */}
             <Route
               path="specimens"
               element={
-                <PlaceholderRoute
-                  permission={['specimen.view']}
-                  title="标本信息管理"
-                  prototype="web_2"
-                  batch="WA-2"
-                  description="管理馆藏标本档案、展示状态、分类归属与高清图集。"
-                />
+                <RequirePermission anyOf={['specimen.view']}>
+                  <SpecimensPage />
+                </RequirePermission>
               }
             />
             <Route
               path="specimens/new"
               element={
-                <PlaceholderRoute
-                  permission={['specimen.view']}
-                  title="录入新标本档案"
-                  prototype="web_11"
-                  batch="WA-2"
-                  description="录入标本基础信息、采集与馆藏档案、形态说明及初始入库数量。"
-                />
+                <RequirePermission anyOf={['specimen.create']}>
+                  <SpecimenFormPage />
+                </RequirePermission>
               }
             />
             <Route
               path="specimens/:id/edit"
               element={
-                <PlaceholderRoute
-                  permission={['specimen.view']}
-                  title="编辑标本档案"
-                  prototype="web_11"
-                  batch="WA-2"
-                  description="编辑标本档案信息、图集排序与封面设置。"
-                />
+                <RequirePermission anyOf={['specimen.view', 'specimen.update']}>
+                  <SpecimenFormPage />
+                </RequirePermission>
               }
             />
             <Route
               path="specimen-categories"
               element={
-                <PlaceholderRoute
-                  permission={['specimen_category.view']}
-                  title="标本分类管理"
-                  prototype="web_8"
-                  batch="WA-2"
-                  description="维护标本分类名称、编码、封面、描述、排序与启用状态。"
-                />
+                <RequirePermission anyOf={['specimen_category.view']}>
+                  <SpecimenCategoriesPage />
+                </RequirePermission>
               }
             />
             <Route
               path="inventory"
               element={
-                <PlaceholderRoute
-                  permission={['inventory.view']}
-                  title="标本库存与变动流水"
-                  prototype="web_9"
-                  batch="WA-2"
-                  description="查看库存四计数、变动流水，办理入库登记、盘点调整与异常处理。"
-                />
+                <RequirePermission anyOf={['inventory.view']}>
+                  <InventoryPage />
+                </RequirePermission>
               }
             />
+
+            {/* WA-3: 参观预约与标本借用 */}
             <Route
               path="reservations"
               element={
-                <PlaceholderRoute
-                  permission={['visit_reservation.view']}
-                  title="参观预约管理"
-                  prototype="web_3"
-                  batch="WA-2"
-                  description="审核参观预约、登记到馆情况并管理参观时段与闭馆日期。"
-                />
+                <RequirePermission anyOf={['visit_reservation.view']}>
+                  <ReservationsPage />
+                </RequirePermission>
               }
             />
             <Route
               path="reservations/:id"
               element={
-                <PlaceholderRoute
-                  permission={['visit_reservation.view']}
-                  title="参观预约详情"
-                  prototype="web_19"
-                  batch="WA-2"
-                  description="查看预约基础档案、审核与到馆记录，并按权限执行审核操作。"
-                />
+                <RequirePermission anyOf={['visit_reservation.view']}>
+                  <ReservationDetailPage />
+                </RequirePermission>
               }
             />
-
-            {/* WA-3: 借用、科普内容与公告轮播 */}
             <Route
               path="borrowings"
               element={
-                <PlaceholderRoute
-                  permission={['borrowing.view']}
-                  title="标本借用与归还管理"
-                  prototype="web_4"
-                  batch="WA-3"
-                  description="审核标本借用申请，办理实际借出登记与归还验收。"
-                />
+                <RequirePermission anyOf={['borrowing.view']}>
+                  <BorrowingsPage />
+                </RequirePermission>
               }
             />
             <Route
               path="borrowings/:id"
               element={
-                <PlaceholderRoute
-                  permission={['borrowing.view']}
-                  title="标本借用详情"
-                  prototype="web_20"
-                  batch="WA-3"
-                  description="查看借用申请档案、私有证明材料、借出与归还流转记录。"
-                />
+                <RequirePermission anyOf={['borrowing.view']}>
+                  <BorrowingDetailPage />
+                </RequirePermission>
               }
             />
+
+            {/* WA-4: 科普活动、文章与公告轮播 */}
             <Route
               path="content"
               element={
-                <PlaceholderRoute
-                  permission={['activity.view', 'article.view', 'article_category.view']}
-                  title="科普内容与活动管理"
-                  prototype="web_5"
-                  batch="WA-3"
-                  description="管理科普文章、文章分类、科普活动与活动报名名单。"
-                />
+                <RequirePermission anyOf={['activity.view', 'article.view', 'article_category.view']}>
+                  <ContentPage />
+                </RequirePermission>
               }
             />
             <Route
               path="content/activities/new"
               element={
-                <PlaceholderRoute
-                  permission={['activity.view']}
-                  title="发布科普活动"
-                  prototype="web_13"
-                  batch="WA-3"
-                  description="创建科普活动并设置举办时间、地点、报名时间与容量。"
-                />
+                <RequirePermission anyOf={['activity.create']}>
+                  <ActivityFormPage />
+                </RequirePermission>
               }
             />
             <Route
               path="content/activities/:id/edit"
               element={
-                <PlaceholderRoute
-                  permission={['activity.view']}
-                  title="编辑科普活动"
-                  prototype="web_13"
-                  batch="WA-3"
-                  description="编辑科普活动内容、时间、容量与发布状态。"
-                />
+                <RequirePermission anyOf={['activity.view', 'activity.update']}>
+                  <ActivityFormPage />
+                </RequirePermission>
               }
             />
             <Route
               path="content/activities/:id/registrations"
               element={
-                <PlaceholderRoute
-                  permission={['activity.registration_view']}
-                  title="活动报名名单"
-                  prototype="web_21"
-                  batch="WA-3"
-                  description="查看活动报名统计与名单，审核报名并登记实际参加或爽约。"
-                />
+                <RequirePermission anyOf={['activity.registration_view']}>
+                  <ActivityRegistrationsPage />
+                </RequirePermission>
               }
             />
             <Route
               path="content/articles/new"
               element={
-                <PlaceholderRoute
-                  permission={['article.view']}
-                  title="发布科普文章"
-                  prototype="web_13"
-                  batch="WA-3"
-                  description="撰写并发布科普文章，设置分类、封面、摘要与置顶。"
-                />
+                <RequirePermission anyOf={['article.create']}>
+                  <ArticleFormPage />
+                </RequirePermission>
               }
             />
             <Route
               path="content/articles/:id/edit"
               element={
-                <PlaceholderRoute
-                  permission={['article.view']}
-                  title="编辑科普文章"
-                  prototype="web_13"
-                  batch="WA-3"
-                  description="编辑科普文章内容、封面、摘要与发布状态。"
-                />
+                <RequirePermission anyOf={['article.view', 'article.update']}>
+                  <ArticleFormPage />
+                </RequirePermission>
               }
             />
             <Route
               path="announcements"
               element={
-                <PlaceholderRoute
-                  permission={['announcement.view', 'banner.view']}
-                  title="公告与首页轮播管理"
-                  prototype="web_10"
-                  batch="WA-3"
-                  description="管理公告通知与首页轮播图，配置轮播目标与排序。"
-                />
+                <RequirePermission anyOf={['announcement.view', 'banner.view']}>
+                  <AnnouncementsPage />
+                </RequirePermission>
               }
             />
 
-            {/* WA-4: 用户、管理员与 RBAC */}
+            {/* WA-5: 用户、管理员、RBAC 权限矩阵与系统设置 */}
             <Route
               path="users"
               element={
-                <PlaceholderRoute
-                  permission={['user.view', 'admin_user.view', 'role.view', 'operation_log.view']}
-                  title="用户、角色权限与操作日志"
-                  prototype="web_6"
-                  batch="WA-4"
-                  description="查询小程序注册用户、管理后台管理员、角色权限入口与系统操作日志。"
-                />
+                <RequirePermission anyOf={['user.view', 'admin_user.view', 'role.view', 'operation_log.view']}>
+                  <UsersPage />
+                </RequirePermission>
               }
             />
             <Route
               path="users/:id"
               element={
-                <PlaceholderRoute
-                  permission={['user.view']}
-                  title="校园用户详情档案"
-                  prototype="web_22"
-                  batch="WA-4"
-                  description="查看校园用户基本资料、业务统计与预约、借用、活动报名记录。"
-                />
+                <RequirePermission anyOf={['user.view']}>
+                  <UserDetailPage />
+                </RequirePermission>
               }
             />
             <Route
               path="rbac/roles"
               element={
-                <PlaceholderRoute
-                  permission={['role.view']}
-                  title="角色与权限矩阵配置"
-                  prototype="web_14"
-                  batch="WA-4"
-                  description="查看五类固定角色、权限矩阵与成员分配。"
-                />
+                <RequirePermission anyOf={['role.view']}>
+                  <RbacRolesPage />
+                </RequirePermission>
               }
             />
-
-            {/* WA-5: 系统设置 */}
             <Route
               path="settings"
               element={
-                <PlaceholderRoute
-                  permission={['system_setting.view', 'visit_slot.view', 'visit_closed_date.view']}
-                  title="系统设置与参观时段管理"
-                  prototype="web_16"
-                  batch="WA-5"
-                  description="维护场馆资料、预约规则、参观时段与特殊闭馆日期。"
-                />
+                <RequirePermission anyOf={['system_setting.view', 'visit_slot.view', 'visit_closed_date.view']}>
+                  <SettingsPage />
+                </RequirePermission>
               }
             />
 

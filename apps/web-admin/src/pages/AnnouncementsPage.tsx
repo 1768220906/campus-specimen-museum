@@ -1,27 +1,34 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   EyeOff,
   Image as ImageIcon,
+  ImagePlus,
   Megaphone,
   Pencil,
+  Pin,
   Plus,
+  Power,
+  PowerOff,
   RefreshCw,
-  RotateCcw,
   Search,
+  Send,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useToast } from '../components/ui/Toast';
 import {
   adminApi,
   type AnnouncementCategory,
   type AnnouncementItem,
-  type AnnouncementListParams,
   type AnnouncementStatus,
   type BannerItem,
   type BannerTargetType,
@@ -30,8 +37,8 @@ import {
   type UpdateAnnouncementPayload,
   type UpdateBannerPayload,
 } from '../services/adminApi';
-import { ApiError, getApiErrorMessage } from '../lib/http';
-import { formatDateTime, resolveMediaUrl } from '../lib/utils';
+import { ApiError, getApiErrorMessage, getApiFieldErrors } from '../lib/http';
+import { formatDateTime, formatNumber, resolveMediaUrl } from '../lib/utils';
 import { Badge, type BadgeVariant } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -44,1243 +51,971 @@ import {
   ForbiddenState,
   LoadingState,
 } from '../components/ui/StateView';
+import { useToast } from '../components/ui/Toast';
 
-/* ==================================================================
- * Shared metadata & helpers
- * ================================================================== */
+const ANNOUNCEMENT_CATEGORY_LABELS: Record<AnnouncementCategory, string> = {
+  open_notice: '开馆公告',
+  visit_notice: '参观公告',
+  activity_notice: '活动公告',
+  closure_notice: '闭馆公告',
+  other_notice: '其他公告',
+};
 
-const ANNOUNCEMENT_CATEGORIES: Array<{ value: AnnouncementCategory; label: string }> = [
-  { value: 'open_notice', label: '开放通知' },
-  { value: 'visit_notice', label: '参观通知' },
-  { value: 'activity_notice', label: '活动通知' },
-  { value: 'closure_notice', label: '闭馆通知' },
-  { value: 'other_notice', label: '其他通知' },
+const ANNOUNCEMENT_STATUS_META: Record<
+  AnnouncementStatus,
+  { label: string; variant: BadgeVariant }
+> = {
+  draft: { label: '草稿', variant: 'warning' },
+  published: { label: '已发布', variant: 'success' },
+  withdrawn: { label: '已撤回', variant: 'neutral' },
+};
+
+const BANNER_TARGET_LABELS: Record<BannerTargetType, string> = {
+  none: '无跳转',
+  announcement: '公告通知',
+  activity: '科普活动',
+  article: '科普文章',
+  specimen: '馆藏标本',
+};
+
+const BANNER_TARGET_TYPES: BannerTargetType[] = [
+  'none',
+  'announcement',
+  'activity',
+  'article',
+  'specimen',
 ];
 
-const ANNOUNCEMENT_STATUSES: Array<{ value: AnnouncementStatus; label: string }> = [
-  { value: 'draft', label: '草稿' },
-  { value: 'published', label: '已发布' },
-  { value: 'withdrawn', label: '已撤回' },
-];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
-const BANNER_TARGET_TYPES: Array<{ value: BannerTargetType; label: string }> = [
-  { value: 'none', label: '不跳转' },
-  { value: 'announcement', label: '公告通知' },
-  { value: 'activity', label: '科普活动' },
-  { value: 'article', label: '科普文章' },
-  { value: 'specimen', label: '标本详情' },
-];
+type AnnouncementStatusFilter = 'all' | AnnouncementStatus;
+type AnnouncementCategoryFilter = 'all' | AnnouncementCategory;
+type PublishableAnnouncementStatus = 'draft' | 'published';
 
-function announcementCategoryLabel(category: AnnouncementCategory): string {
-  return ANNOUNCEMENT_CATEGORIES.find((item) => item.value === category)?.label ?? category;
+interface AnnouncementFormState {
+  title: string;
+  category: AnnouncementCategory;
+  content: string;
+  publisher: string;
+  is_pinned: boolean;
+  status: PublishableAnnouncementStatus;
 }
 
-function bannerTargetLabel(targetType: BannerTargetType): string {
-  return BANNER_TARGET_TYPES.find((item) => item.value === targetType)?.label ?? targetType;
+const EMPTY_ANNOUNCEMENT_FORM: AnnouncementFormState = {
+  title: '',
+  category: 'open_notice',
+  content: '',
+  publisher: '',
+  is_pinned: false,
+  status: 'draft',
+};
+
+interface BannerFormState {
+  title: string;
+  image_path: string;
+  target_type: BannerTargetType;
+  target_id: string;
+  sort_order: string;
 }
 
-function announcementStatusMeta(status: AnnouncementStatus): { label: string; variant: BadgeVariant } {
-  switch (status) {
-    case 'draft':
-      return { label: '草稿', variant: 'neutral' };
-    case 'published':
-      return { label: '已发布', variant: 'success' };
-    case 'withdrawn':
-      return { label: '已撤回', variant: 'warning' };
-    default:
-      return { label: status, variant: 'neutral' };
-  }
-}
+const EMPTY_BANNER_FORM: BannerFormState = {
+  title: '',
+  image_path: '',
+  target_type: 'none',
+  target_id: '',
+  sort_order: '0',
+};
 
-function extractErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof ApiError) {
-    const firstFieldError = error.fieldErrors
-      ? Object.values(error.fieldErrors)
-          .flat()
-          .find((message) => Boolean(message))
-      : undefined;
-    return firstFieldError || error.message || fallback;
-  }
-  return getApiErrorMessage(error, fallback);
-}
-
-function extractFieldErrors(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiError) || !error.fieldErrors) {
-    return {};
-  }
+function mapApiFieldErrors(error: unknown): Record<string, string> {
+  const raw = getApiFieldErrors(error);
   const mapped: Record<string, string> = {};
-  Object.entries(error.fieldErrors).forEach(([key, messages]) => {
-    const first = messages?.find((message) => Boolean(message));
-    if (first) mapped[key] = first;
+  Object.entries(raw).forEach(([key, messages]) => {
+    if (messages && messages[0]) {
+      mapped[key] = messages[0];
+    }
   });
   return mapped;
 }
 
-async function fetchAllBanners(): Promise<BannerItem[]> {
-  const all: BannerItem[] = [];
-  let page = 1;
+function sortBannerItems(items: BannerItem[]): BannerItem[] {
+  return [...items].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
+}
 
-  while (page <= 50) {
-    const result = await adminApi.banners.list({ page, page_size: 100 });
-    all.push(...result.items);
+async function fetchAllBannerItems(): Promise<BannerItem[]> {
+  const pageSize = 100;
+  const collected: BannerItem[] = [];
+  let page = 1;
+  for (let guard = 0; guard < 100; guard += 1) {
+    const result = await adminApi.banners.list({ page, page_size: pageSize });
+    collected.push(...result.items);
     if (!result.pagination.has_more || result.items.length === 0) {
       break;
     }
     page += 1;
   }
-
-  return all.sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
+  return collected;
 }
 
-/* ==================================================================
- * Announcement create / edit modal
- * ================================================================== */
-
-type AnnouncementSubmitInput =
-  | { mode: 'create'; payload: CreateAnnouncementPayload }
-  | { mode: 'edit'; id: number; payload: UpdateAnnouncementPayload };
-
-function AnnouncementFormModal({
-  open,
-  editing,
-  onClose,
-}: {
-  open: boolean;
-  editing: AnnouncementItem | null;
-  onClose: () => void;
-}) {
-  const queryClient = useQueryClient();
-  const toast = useToast();
-
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<AnnouncementCategory>('open_notice');
-  const [publisher, setPublisher] = useState('');
-  const [content, setContent] = useState('');
-  const [isPinned, setIsPinned] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const detailQuery = useQuery({
-    queryKey: ['admin', 'announcements', 'detail', editing?.id],
-    queryFn: () => adminApi.announcements.get(editing!.id),
-    enabled: open && Boolean(editing),
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    setFormError('');
-    setFieldErrors({});
-    if (editing) {
-      setTitle(editing.title);
-      setCategory(editing.category);
-      setPublisher(editing.publisher ?? '');
-      setContent(editing.content ?? '');
-      setIsPinned(editing.is_pinned);
-    } else {
-      setTitle('');
-      setCategory('open_notice');
-      setPublisher('');
-      setContent('');
-      setIsPinned(false);
-    }
-  }, [open, editing]);
-
-  useEffect(() => {
-    if (!open || !editing || !detailQuery.data) return;
-    const detail = detailQuery.data;
-    setTitle(detail.title);
-    setCategory(detail.category);
-    setPublisher(detail.publisher ?? '');
-    setContent(detail.content ?? '');
-    setIsPinned(detail.is_pinned);
-  }, [open, editing, detailQuery.data]);
-
-  const mutation = useMutation({
-    mutationFn: async (input: AnnouncementSubmitInput): Promise<unknown> => {
-      if (input.mode === 'edit') {
-        return adminApi.announcements.update(input.id, input.payload);
-      }
-      return adminApi.announcements.create(input.payload);
-    },
-    onSuccess: (_result, input) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'announcements'] });
-      toast.success(
-        input.mode === 'edit' ? '公告已更新' : '公告已创建',
-        input.payload.title,
-      );
-      onClose();
-    },
-    onError: (error) => {
-      setFieldErrors(extractFieldErrors(error));
-      setFormError(extractErrorMessage(error, '公告保存失败，请检查填写内容后重试'));
-    },
-  });
-
-  const pending = mutation.isPending;
-  const detailLoading = Boolean(editing) && detailQuery.isPending;
-  const detailError = Boolean(editing) && detailQuery.isError;
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFormError('');
-    const nextErrors: Record<string, string> = {};
-    const trimmedTitle = title.trim();
-    const trimmedPublisher = publisher.trim();
-    const trimmedContent = content.trim();
-
-    if (!trimmedTitle) nextErrors.title = '请填写公告标题';
-    if (!trimmedPublisher) nextErrors.publisher = '请填写发布人 / 发布单位';
-    if (!trimmedContent) nextErrors.content = '请填写公告正文内容';
-
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
-      return;
-    }
-    setFieldErrors({});
-
-    if (editing) {
-      mutation.mutate({
-        mode: 'edit',
-        id: editing.id,
-        payload: {
-          title: trimmedTitle,
-          category,
-          content: trimmedContent,
-          publisher: trimmedPublisher,
-          is_pinned: isPinned,
-        },
-      });
-    } else {
-      mutation.mutate({
-        mode: 'create',
-        payload: {
-          title: trimmedTitle,
-          category,
-          content: trimmedContent,
-          publisher: trimmedPublisher,
-          is_pinned: isPinned,
-          status: 'draft',
-        },
-      });
-    }
-  };
-
-  const safeClose = () => {
-    if (!pending) onClose();
-  };
-
-  return (
-    <Modal
-      open={open}
-      onClose={safeClose}
-      dismissible={!pending}
-      size="lg"
-      title={editing ? '编辑公告通知' : '新建公告通知'}
-      description={
-        editing
-          ? '修改公告基本信息与正文内容，发布状态请通过列表中的发布/撤回操作调整。'
-          : '创建公告后默认为草稿状态，可在列表中执行发布操作。'
-      }
-      footer={
-        <>
-          <Button variant="outline" onClick={safeClose} disabled={pending}>
-            取消
-          </Button>
-          <Button
-            type="submit"
-            form="announcement-form"
-            loading={pending}
-            disabled={detailLoading || detailError}
-          >
-            {editing ? '保存修改' : '创建公告'}
-          </Button>
-        </>
-      }
-    >
-      {detailLoading ? (
-        <LoadingState compact title="正在加载公告详情…" />
-      ) : detailError ? (
-        <ErrorState
-          compact
-          description={
-            detailQuery.error instanceof ApiError
-              ? detailQuery.error.message
-              : '公告详情加载失败，请稍后重试。'
-          }
-          onRetry={() => void detailQuery.refetch()}
-        />
-      ) : (
-        <form id="announcement-form" className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-          {formError ? (
-            <div
-              role="alert"
-              className="rounded-md border border-destructive/25 bg-destructive-container px-3 py-2.5 text-xs leading-5 text-on-destructive-container"
-            >
-              {formError}
-            </div>
-          ) : null}
-
-          <Input
-            label="公告标题"
-            required
-            value={title}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              if (fieldErrors.title) setFieldErrors((prev) => ({ ...prev, title: '' }));
-            }}
-            placeholder="请输入公告标题"
-            maxLength={150}
-            error={fieldErrors.title}
-            disabled={pending}
-          />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Select
-              label="公告分类"
-              required
-              value={category}
-              onChange={(event) => setCategory(event.target.value as AnnouncementCategory)}
-              error={fieldErrors.category}
-              disabled={pending}
-            >
-              {ANNOUNCEMENT_CATEGORIES.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
-            <Input
-              label="发布人 / 发布单位"
-              required
-              value={publisher}
-              onChange={(event) => {
-                setPublisher(event.target.value);
-                if (fieldErrors.publisher) setFieldErrors((prev) => ({ ...prev, publisher: '' }));
-              }}
-              placeholder="例如：校博物馆办公室"
-              maxLength={100}
-              error={fieldErrors.publisher}
-              disabled={pending}
-            />
-          </div>
-
-          <Textarea
-            label="公告正文"
-            required
-            rows={8}
-            value={content}
-            onChange={(event) => {
-              setContent(event.target.value);
-              if (fieldErrors.content) setFieldErrors((prev) => ({ ...prev, content: '' }));
-            }}
-            placeholder="请输入公告正文内容"
-            error={fieldErrors.content}
-            disabled={pending}
-          />
-
-          <label className="inline-flex w-fit cursor-pointer items-center gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
-              checked={isPinned}
-              onChange={(event) => setIsPinned(event.target.checked)}
-              disabled={pending}
-              className="h-4 w-4 rounded border-outline-variant accent-primary"
-            />
-            置顶展示该公告
-          </label>
-        </form>
-      )}
-    </Modal>
-  );
-}
-
-/* ==================================================================
- * Banner create / edit modal
- * ================================================================== */
-
-type BannerSubmitInput =
-  | { mode: 'create'; payload: CreateBannerPayload }
-  | { mode: 'edit'; id: number; payload: UpdateBannerPayload };
-
-function BannerFormModal({
-  open,
-  editing,
-  onClose,
-}: {
-  open: boolean;
-  editing: BannerItem | null;
-  onClose: () => void;
-}) {
-  const queryClient = useQueryClient();
-  const toast = useToast();
-
-  const [title, setTitle] = useState('');
-  const [imagePath, setImagePath] = useState('');
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [targetType, setTargetType] = useState<BannerTargetType>('none');
-  const [targetId, setTargetId] = useState('');
-  const [sortOrder, setSortOrder] = useState('');
-  const [isEnabled, setIsEnabled] = useState(true);
-  const [formError, setFormError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const uploadMutation = useMutation({
-    mutationFn: (file: File) => adminApi.media.uploadImage(file, 'banner'),
-    onSuccess: (result) => {
-      setImagePath(result.image_path);
-      setImageUrl(result.image_url);
-      setFormError('');
-      setFieldErrors((prev) => ({ ...prev, image_path: '' }));
-      toast.success('轮播图图片上传成功');
-    },
-    onError: (error) => {
-      setFormError(extractErrorMessage(error, '图片上传失败，请检查文件后重试'));
-    },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    setFormError('');
-    setFieldErrors({});
-    uploadMutation.reset();
-    if (editing) {
-      setTitle(editing.title);
-      setImagePath(editing.image_path ?? '');
-      setImageUrl(editing.image_url ?? null);
-      setTargetType(editing.target_type);
-      setTargetId(editing.target_id !== null && editing.target_id !== undefined ? String(editing.target_id) : '');
-      setSortOrder(String(editing.sort_order ?? 0));
-      setIsEnabled(editing.is_enabled);
-    } else {
-      setTitle('');
-      setImagePath('');
-      setImageUrl(null);
-      setTargetType('none');
-      setTargetId('');
-      setSortOrder('');
-      setIsEnabled(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, editing]);
-
-  const mutation = useMutation({
-    mutationFn: async (input: BannerSubmitInput): Promise<unknown> => {
-      if (input.mode === 'edit') {
-        return adminApi.banners.update(input.id, input.payload);
-      }
-      return adminApi.banners.create(input.payload);
-    },
-    onSuccess: (_result, input) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] });
-      toast.success(input.mode === 'edit' ? '轮播图已更新' : '轮播图已创建', input.payload.title);
-      onClose();
-    },
-    onError: (error) => {
-      setFieldErrors(extractFieldErrors(error));
-      setFormError(extractErrorMessage(error, '轮播图保存失败，请检查填写内容后重试'));
-    },
-  });
-
-  const uploading = uploadMutation.isPending;
-  const pending = mutation.isPending;
-
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setFormError('请选择图片格式的文件（JPG / PNG / WebP 等）');
-      return;
-    }
-    setFormError('');
-    uploadMutation.mutate(file);
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFormError('');
-    const nextErrors: Record<string, string> = {};
-    const trimmedTitle = title.trim();
-    const trimmedImagePath = imagePath.trim();
-    const trimmedTargetId = targetId.trim();
-    const trimmedSortOrder = sortOrder.trim();
-
-    if (!trimmedTitle) nextErrors.title = '请填写轮播图标题';
-    if (!trimmedImagePath) nextErrors.image_path = '请上传轮播图图片';
-
-    let parsedTargetId: number | undefined;
-    if (targetType !== 'none') {
-      if (!/^\d+$/.test(trimmedTargetId) || Number(trimmedTargetId) <= 0) {
-        nextErrors.target_id = '请填写有效的目标记录 ID（正整数）';
-      } else {
-        parsedTargetId = Number(trimmedTargetId);
-      }
-    }
-
-    let parsedSortOrder: number | undefined;
-    if (trimmedSortOrder !== '') {
-      if (!/^\d+$/.test(trimmedSortOrder)) {
-        nextErrors.sort_order = '排序值必须为非负整数';
-      } else {
-        parsedSortOrder = Number(trimmedSortOrder);
-      }
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
-      return;
-    }
-    setFieldErrors({});
-
-    if (editing) {
-      mutation.mutate({
-        mode: 'edit',
-        id: editing.id,
-        payload: {
-          title: trimmedTitle,
-          image_path: trimmedImagePath,
-          target_type: targetType,
-          target_id: targetType === 'none' ? null : parsedTargetId ?? null,
-          ...(parsedSortOrder !== undefined ? { sort_order: parsedSortOrder } : {}),
-        },
-      });
-    } else {
-      mutation.mutate({
-        mode: 'create',
-        payload: {
-          title: trimmedTitle,
-          image_path: trimmedImagePath,
-          target_type: targetType,
-          ...(targetType === 'none' ? {} : { target_id: parsedTargetId }),
-          ...(parsedSortOrder !== undefined ? { sort_order: parsedSortOrder } : {}),
-          is_enabled: isEnabled,
-        },
-      });
-    }
-  };
-
-  const safeClose = () => {
-    if (!pending && !uploading) onClose();
-  };
-
-  const previewSrc = resolveMediaUrl(imageUrl || imagePath);
-
-  return (
-    <Modal
-      open={open}
-      onClose={safeClose}
-      dismissible={!pending && !uploading}
-      size="lg"
-      title={editing ? '编辑首页轮播图' : '新建首页轮播图'}
-      description="上传轮播图片并配置点击跳转目标；启用状态与排序可在列表中调整。"
-      footer={
-        <>
-          <Button variant="outline" onClick={safeClose} disabled={pending || uploading}>
-            取消
-          </Button>
-          <Button
-            type="submit"
-            form="banner-form"
-            loading={pending}
-            disabled={uploading}
-          >
-            {editing ? '保存修改' : '创建轮播图'}
-          </Button>
-        </>
-      }
-    >
-      <form id="banner-form" className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        {formError ? (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive/25 bg-destructive-container px-3 py-2.5 text-xs leading-5 text-on-destructive-container"
-          >
-            {formError}
-          </div>
-        ) : null}
-
-        <Input
-          label="轮播图标题"
-          required
-          value={title}
-          onChange={(event) => {
-            setTitle(event.target.value);
-            if (fieldErrors.title) setFieldErrors((prev) => ({ ...prev, title: '' }));
-          }}
-          placeholder="请输入轮播图标题"
-          maxLength={100}
-          error={fieldErrors.title}
-          disabled={pending}
-        />
-
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium text-foreground">
-            轮播图片
-            <span className="ml-0.5 text-destructive">*</span>
-          </span>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="flex h-32 w-full max-w-[240px] shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-outline-variant bg-surface-low">
-              {previewSrc ? (
-                <img
-                  src={previewSrc}
-                  alt="轮播图预览"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-1.5 text-xs text-muted-foreground">
-                  <ImageIcon className="h-6 w-6" aria-hidden="true" />
-                  暂无图片预览
-                </div>
-              )}
-            </div>
-            <div className="flex flex-1 flex-col gap-2">
-              <label
-                className={`inline-flex h-9 w-fit cursor-pointer items-center justify-center gap-2 rounded-md border border-outline-variant bg-card px-4 text-sm font-medium text-foreground shadow-card transition-state hover:bg-surface-low focus-within:ring-2 focus-within:ring-ring ${
-                  uploading || pending ? 'pointer-events-none opacity-50' : ''
-                }`}
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                {uploading ? '正在上传图片…' : imagePath ? '重新上传图片' : '选择图片上传'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={handleFileChange}
-                  disabled={uploading || pending}
-                />
-              </label>
-              <p className="text-xs leading-5 text-muted-foreground">
-                图片通过公共媒体上传接口（A-MEDIA-01，usage=banner）上传，支持 JPG / PNG / WebP 等常见图片格式。
-              </p>
-              {imagePath ? (
-                <p className="break-all font-mono text-[11px] text-muted-foreground">
-                  存储路径：{imagePath}
-                </p>
-              ) : null}
-              {fieldErrors.image_path ? (
-                <p className="text-xs text-destructive" role="alert">
-                  {fieldErrors.image_path}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Select
-            label="点击跳转类型"
-            required
-            value={targetType}
-            onChange={(event) => {
-              const nextType = event.target.value as BannerTargetType;
-              setTargetType(nextType);
-              if (nextType === 'none') {
-                setTargetId('');
-                if (fieldErrors.target_id) {
-                  setFieldErrors((prev) => ({ ...prev, target_id: '' }));
-                }
-              }
-            }}
-            error={fieldErrors.target_type}
-            disabled={pending}
-          >
-            {BANNER_TARGET_TYPES.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
-
-          <Input
-            label="目标记录 ID"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            required={targetType !== 'none'}
-            value={targetId}
-            onChange={(event) => {
-              setTargetId(event.target.value);
-              if (fieldErrors.target_id) setFieldErrors((prev) => ({ ...prev, target_id: '' }));
-            }}
-            placeholder={targetType === 'none' ? '不跳转时无需填写' : '请输入目标内容 ID'}
-            disabled={pending || targetType === 'none'}
-            error={fieldErrors.target_id}
-            hint={targetType === 'none' ? '选择不跳转时不需要填写目标记录 ID。' : undefined}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
-            label="排序值（选填）"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            value={sortOrder}
-            onChange={(event) => {
-              setSortOrder(event.target.value);
-              if (fieldErrors.sort_order) setFieldErrors((prev) => ({ ...prev, sort_order: '' }));
-            }}
-            placeholder="数值越小越靠前"
-            disabled={pending}
-            error={fieldErrors.sort_order}
-            hint="留空由系统自动分配；也可在列表中通过上移 / 下移调整完整排序。"
-          />
-
-          {editing ? (
-            <div className="flex flex-col justify-end gap-1.5 pb-1 text-xs text-muted-foreground">
-              <span>当前启用状态</span>
-              <div>
-                <Badge variant={editing.is_enabled ? 'success' : 'neutral'} size="sm" dot>
-                  {editing.is_enabled ? '已启用' : '已停用'}
-                </Badge>
-              </div>
-              <span>如需切换启用状态，请关闭弹窗后在列表中操作。</span>
-            </div>
-          ) : (
-            <label className="inline-flex w-fit cursor-pointer items-center gap-2 self-end pb-2 text-sm text-foreground">
-              <input
-                type="checkbox"
-                checked={isEnabled}
-                onChange={(event) => setIsEnabled(event.target.checked)}
-                disabled={pending}
-                className="h-4 w-4 rounded border-outline-variant accent-primary"
-              />
-              创建后立即启用
-            </label>
-          )}
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-/* ==================================================================
- * Announcements aggregate page (web_10)
- * ================================================================== */
-
-type ActiveTab = 'announcements' | 'banners';
-
-interface AnnouncementFilters {
-  category: AnnouncementCategory | '';
-  status: AnnouncementStatus | '';
-  keyword: string;
-}
-
-const EMPTY_ANNOUNCEMENT_FILTERS: AnnouncementFilters = {
-  category: '',
-  status: '',
-  keyword: '',
-};
-
-interface DeleteTarget {
-  kind: 'announcement' | 'banner';
-  id: number;
-  title: string;
-}
-
-type AnnouncementModalState =
-  | { mode: 'create' }
-  | { mode: 'edit'; item: AnnouncementItem };
-
-type BannerModalState = { mode: 'create' } | { mode: 'edit'; item: BannerItem };
+type AggregateTab = 'announcements' | 'banners';
 
 export function AnnouncementsPage() {
-  const { hasPermission } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
+  const { hasPermission } = useAuth();
 
   const canViewAnnouncements = hasPermission('announcement.view');
   const canViewBanners = hasPermission('banner.view');
-  const canView = canViewAnnouncements || canViewBanners;
 
-  const canAnnouncementCreate = hasPermission('announcement.create');
-  const canAnnouncementUpdate = hasPermission('announcement.update');
-  const canAnnouncementStatus = hasPermission('announcement.status');
-  const canAnnouncementDelete = hasPermission('announcement.delete');
+  const canCreateAnnouncement = hasPermission('announcement.create');
+  const canUpdateAnnouncement = hasPermission('announcement.update');
+  const canChangeAnnouncementStatus = hasPermission('announcement.status');
+  const canDeleteAnnouncement = hasPermission('announcement.delete');
 
-  const canBannerCreate = hasPermission('banner.create');
-  const canBannerUpdate = hasPermission('banner.update');
-  const canBannerStatus = hasPermission('banner.status');
-  const canBannerSort = hasPermission('banner.sort');
-  const canBannerDelete = hasPermission('banner.delete');
+  const canCreateBanner = hasPermission('banner.create');
+  const canUpdateBanner = hasPermission('banner.update');
+  const canChangeBannerStatus = hasPermission('banner.status');
+  const canSortBanner = hasPermission('banner.sort');
+  const canDeleteBanner = hasPermission('banner.delete');
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
-    canViewAnnouncements ? 'announcements' : 'banners',
-  );
+  const [activeTab, setActiveTab] = useState<AggregateTab>('announcements');
 
-  /* ---------------- Announcements list state ---------------- */
-  const [annPage, setAnnPage] = useState(1);
-  const [annPageSize, setAnnPageSize] = useState(20);
-  const [categoryInput, setCategoryInput] = useState<AnnouncementCategory | ''>('');
-  const [statusInput, setStatusInput] = useState<AnnouncementStatus | ''>('');
-  const [keywordInput, setKeywordInput] = useState('');
-  const [annFilters, setAnnFilters] = useState<AnnouncementFilters>(EMPTY_ANNOUNCEMENT_FILTERS);
-  const [announcementModal, setAnnouncementModal] = useState<AnnouncementModalState | null>(null);
+  /* Announcements state */
+  const [announcementKeywordInput, setAnnouncementKeywordInput] = useState('');
+  const [announcementKeyword, setAnnouncementKeyword] = useState('');
+  const [announcementCategory, setAnnouncementCategory] =
+    useState<AnnouncementCategoryFilter>('all');
+  const [announcementStatus, setAnnouncementStatus] =
+    useState<AnnouncementStatusFilter>('all');
+  const [announcementPage, setAnnouncementPage] = useState(1);
+  const [announcementPageSize, setAnnouncementPageSize] = useState(10);
+  const [announcementModalOpen, setAnnouncementModalOpen] = useState(false);
+  const [editingAnnouncement, setEditingAnnouncement] = useState<AnnouncementItem | null>(null);
+  const [announcementForm, setAnnouncementForm] =
+    useState<AnnouncementFormState>(EMPTY_ANNOUNCEMENT_FORM);
+  const [announcementFormErrors, setAnnouncementFormErrors] = useState<Record<string, string>>({});
+  const [announcementDeleteTarget, setAnnouncementDeleteTarget] =
+    useState<AnnouncementItem | null>(null);
+  const [announcementDeleteError, setAnnouncementDeleteError] = useState<string | null>(null);
+  const hydratedAnnouncementRef = useRef<number | null>(null);
 
-  /* ---------------- Banner state ---------------- */
-  const [bannerModal, setBannerModal] = useState<BannerModalState | null>(null);
+  /* Banner state */
+  const [bannerModalOpen, setBannerModalOpen] = useState(false);
+  const [editingBanner, setEditingBanner] = useState<BannerItem | null>(null);
+  const [bannerForm, setBannerForm] = useState<BannerFormState>(EMPTY_BANNER_FORM);
+  const [bannerFormErrors, setBannerFormErrors] = useState<Record<string, string>>({});
+  const [bannerPreview, setBannerPreview] = useState('');
+  const [bannerUploadProgress, setBannerUploadProgress] = useState<number | null>(null);
+  const [bannerDeleteTarget, setBannerDeleteTarget] = useState<BannerItem | null>(null);
+  const [bannerDeleteError, setBannerDeleteError] = useState<string | null>(null);
+  const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  /* ---------------- Shared delete confirmation ---------------- */
-  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const effectiveTab: AggregateTab | null =
+    activeTab === 'announcements'
+      ? canViewAnnouncements
+        ? 'announcements'
+        : canViewBanners
+          ? 'banners'
+          : null
+      : canViewBanners
+        ? 'banners'
+        : canViewAnnouncements
+          ? 'announcements'
+          : null;
 
   useEffect(() => {
-    if (!canView) return;
-    if (activeTab === 'announcements' && !canViewAnnouncements && canViewBanners) {
-      setActiveTab('banners');
-    } else if (activeTab === 'banners' && !canViewBanners && canViewAnnouncements) {
-      setActiveTab('announcements');
-    }
-  }, [activeTab, canView, canViewAnnouncements, canViewBanners]);
-
-  const annListParams = useMemo<AnnouncementListParams>(() => {
-    const next: AnnouncementListParams = { page: annPage, page_size: annPageSize };
-    if (annFilters.category) next.category = annFilters.category;
-    if (annFilters.status) next.status = annFilters.status;
-    if (annFilters.keyword) next.keyword = annFilters.keyword;
-    return next;
-  }, [annPage, annPageSize, annFilters]);
+    const timer = window.setTimeout(() => {
+      setAnnouncementKeyword(announcementKeywordInput.trim());
+      setAnnouncementPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [announcementKeywordInput]);
 
   const announcementsQuery = useQuery({
-    queryKey: ['admin', 'announcements', 'list', annListParams],
-    queryFn: () => adminApi.announcements.list(annListParams),
-    enabled: canViewAnnouncements && activeTab === 'announcements',
-    placeholderData: (previous) => previous,
+    queryKey: [
+      'admin',
+      'announcements',
+      'list',
+      {
+        announcementPage,
+        announcementPageSize,
+        announcementKeyword,
+        announcementCategory,
+        announcementStatus,
+      },
+    ],
+    queryFn: () =>
+      adminApi.announcements.list({
+        page: announcementPage,
+        page_size: announcementPageSize,
+        keyword: announcementKeyword || undefined,
+        category: announcementCategory === 'all' ? undefined : announcementCategory,
+        status: announcementStatus === 'all' ? undefined : announcementStatus,
+      }),
+    enabled: canViewAnnouncements && effectiveTab === 'announcements',
+    placeholderData: keepPreviousData,
   });
 
+  const editDetailQuery = useQuery({
+    queryKey: ['admin', 'announcements', 'detail', editingAnnouncement?.id],
+    queryFn: () => adminApi.announcements.get(editingAnnouncement?.id as number),
+    enabled: announcementModalOpen && editingAnnouncement !== null,
+  });
+
+  useEffect(() => {
+    const detail = editDetailQuery.data;
+    if (
+      !announcementModalOpen ||
+      !editingAnnouncement ||
+      !detail ||
+      detail.id !== editingAnnouncement.id
+    ) {
+      return;
+    }
+    if (hydratedAnnouncementRef.current === detail.id) {
+      return;
+    }
+    hydratedAnnouncementRef.current = detail.id;
+    setAnnouncementForm({
+      title: detail.title ?? '',
+      category: detail.category,
+      content: detail.content ?? '',
+      publisher: detail.publisher ?? '',
+      is_pinned: Boolean(detail.is_pinned),
+      status:
+        detail.status === 'published'
+          ? 'published'
+          : 'draft',
+    });
+  }, [editDetailQuery.data, editingAnnouncement, announcementModalOpen]);
+
   const bannersQuery = useQuery({
-    queryKey: ['admin', 'banners', 'all'],
-    queryFn: fetchAllBanners,
-    enabled: canViewBanners && activeTab === 'banners',
+    queryKey: ['admin', 'banners', 'list'],
+    queryFn: fetchAllBannerItems,
+    enabled: canViewBanners && effectiveTab === 'banners',
+  });
+
+  const invalidateAnnouncements = () => {
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'announcements'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
+  };
+
+  const invalidateBanners = () => {
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
+  };
+
+  /* Announcement mutations */
+  const announcementSaveMutation = useMutation({
+    mutationFn: async () => {
+      const basePayload = {
+        title: announcementForm.title.trim(),
+        category: announcementForm.category,
+        content: announcementForm.content.trim(),
+        publisher: announcementForm.publisher.trim(),
+        is_pinned: announcementForm.is_pinned,
+      };
+      if (editingAnnouncement) {
+        const payload: UpdateAnnouncementPayload = basePayload;
+        return adminApi.announcements.update(editingAnnouncement.id, payload);
+      }
+      const payload: CreateAnnouncementPayload = {
+        ...basePayload,
+        status: announcementForm.status,
+      };
+      return adminApi.announcements.create(payload);
+    },
+    onSuccess: () => {
+      toast.success(editingAnnouncement ? '公告已更新' : '公告已创建');
+      setAnnouncementModalOpen(false);
+      setEditingAnnouncement(null);
+      setAnnouncementFormErrors({});
+      hydratedAnnouncementRef.current = null;
+      invalidateAnnouncements();
+    },
+    onError: (error) => {
+      setAnnouncementFormErrors((prev) => ({ ...prev, ...mapApiFieldErrors(error) }));
+      toast.error('保存失败', getApiErrorMessage(error));
+    },
   });
 
   const announcementStatusMutation = useMutation({
-    mutationFn: (item: AnnouncementItem) => {
-      if (item.status === 'published') {
-        return adminApi.announcements.updateStatus(item.id, { status: 'withdrawn' });
-      }
-      return adminApi.announcements.updateStatus(item.id, {
-        status: 'published',
-        published_at: new Date().toISOString(),
-      });
-    },
-    onSuccess: (_result, item) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'announcements'] });
+    mutationFn: ({ id, next }: { id: number; next: AnnouncementStatus }) =>
+      adminApi.announcements.updateStatus(id, { status: next }),
+    onSuccess: (_result, variables) => {
       toast.success(
-        item.status === 'published' ? '公告已撤回' : '公告已发布',
-        item.title,
+        variables.next === 'published' ? '公告已发布' : '公告已撤回',
+        variables.next === 'published'
+          ? '该公告将在小程序端公告列表展示。'
+          : '该公告已撤回，不再对外展示。',
       );
+      invalidateAnnouncements();
     },
     onError: (error) => {
-      toast.error('公告状态更新失败', extractErrorMessage(error, '请稍后重试'));
+      toast.error('状态更新失败', getApiErrorMessage(error));
+    },
+  });
+
+  const announcementDeleteMutation = useMutation({
+    mutationFn: (id: number) => adminApi.announcements.remove(id),
+    onSuccess: () => {
+      toast.success('公告已删除');
+      setAnnouncementDeleteTarget(null);
+      setAnnouncementDeleteError(null);
+      if (
+        announcementsQuery.data &&
+        announcementsQuery.data.items.length === 1 &&
+        announcementPage > 1
+      ) {
+        setAnnouncementPage(announcementPage - 1);
+      }
+      invalidateAnnouncements();
+    },
+    onError: (error) => {
+      const message = getApiErrorMessage(error, '删除公告失败');
+      setAnnouncementDeleteError(message);
+      toast.error('删除失败', message);
+    },
+  });
+
+  /* Banner mutations */
+  const bannerUploadMutation = useMutation({
+    mutationFn: (file: File) =>
+      adminApi.media.uploadImage(file, 'banner', (progressEvent) => {
+        if (progressEvent.total) {
+          setBannerUploadProgress(
+            Math.round((progressEvent.loaded / progressEvent.total) * 100),
+          );
+        }
+      }),
+    onSuccess: (result) => {
+      setBannerForm((prev) => ({ ...prev, image_path: result.image_path }));
+      setBannerPreview(result.image_url || resolveMediaUrl(result.image_path));
+      setBannerFormErrors((prev) => {
+        if (!('image_path' in prev)) {
+          return prev;
+        }
+        const next = { ...prev };
+        delete next.image_path;
+        return next;
+      });
+      toast.success('轮播图片已上传');
+    },
+    onError: (error) => {
+      toast.error('图片上传失败', getApiErrorMessage(error));
+    },
+    onSettled: () => {
+      setBannerUploadProgress(null);
+    },
+  });
+
+  const bannerSaveMutation = useMutation({
+    mutationFn: async () => {
+      const basePayload = {
+        title: bannerForm.title.trim(),
+        image_path: bannerForm.image_path.trim(),
+        target_type: bannerForm.target_type,
+        sort_order: Number(bannerForm.sort_order),
+      };
+      if (editingBanner) {
+        const payload: UpdateBannerPayload = {
+          ...basePayload,
+          target_id:
+            bannerForm.target_type === 'none' ? null : Number(bannerForm.target_id),
+        };
+        return adminApi.banners.update(editingBanner.id, payload);
+      }
+      const payload: CreateBannerPayload = {
+        ...basePayload,
+        ...(bannerForm.target_type === 'none'
+          ? {}
+          : { target_id: Number(bannerForm.target_id) }),
+        is_enabled: true,
+      };
+      return adminApi.banners.create(payload);
+    },
+    onSuccess: () => {
+      toast.success(editingBanner ? '轮播图已更新' : '轮播图已创建');
+      setBannerModalOpen(false);
+      setEditingBanner(null);
+      setBannerFormErrors({});
+      setBannerPreview('');
+      invalidateBanners();
+    },
+    onError: (error) => {
+      setBannerFormErrors((prev) => ({ ...prev, ...mapApiFieldErrors(error) }));
+      toast.error('保存失败', getApiErrorMessage(error));
     },
   });
 
   const bannerStatusMutation = useMutation({
-    mutationFn: (item: BannerItem) =>
-      adminApi.banners.updateStatus(item.id, { is_enabled: !item.is_enabled }),
-    onSuccess: (_result, item) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] });
-      toast.success(item.is_enabled ? '轮播图已停用' : '轮播图已启用', item.title);
+    mutationFn: ({ id, isEnabled }: { id: number; isEnabled: boolean }) =>
+      adminApi.banners.updateStatus(id, { is_enabled: isEnabled }),
+    onSuccess: (_result, variables) => {
+      toast.success(variables.isEnabled ? '轮播图已启用' : '轮播图已停用');
+      invalidateBanners();
     },
     onError: (error) => {
-      toast.error('轮播图状态更新失败', extractErrorMessage(error, '请稍后重试'));
+      toast.error('状态更新失败', getApiErrorMessage(error));
     },
   });
 
   const bannerSortMutation = useMutation({
-    mutationFn: (items: Array<{ id: number; sort_order: number }>) =>
-      adminApi.banners.sort({ items }),
+    mutationFn: async ({ id, direction }: { id: number; direction: -1 | 1 }) => {
+      const ordered = sortBannerItems(await fetchAllBannerItems());
+      const index = ordered.findIndex((item) => item.id === id);
+      const targetIndex = index + direction;
+      if (index < 0 || targetIndex < 0 || targetIndex >= ordered.length) {
+        throw new Error('当前轮播图无法向该方向移动');
+      }
+      const next = [...ordered];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved);
+      return adminApi.banners.sort({
+        items: next.map((item, idx) => ({
+          id: item.id,
+          sort_order: idx + 1,
+        })),
+      });
+    },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] });
       toast.success('轮播图排序已更新');
+      invalidateBanners();
     },
     onError: (error) => {
-      toast.error('轮播图排序更新失败', extractErrorMessage(error, '请稍后重试'));
+      toast.error('排序更新失败', getApiErrorMessage(error));
     },
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (target: DeleteTarget) =>
-      target.kind === 'announcement'
-        ? adminApi.announcements.remove(target.id)
-        : adminApi.banners.remove(target.id),
-    onSuccess: (_result, target) => {
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'announcements'] });
-      void queryClient.invalidateQueries({ queryKey: ['admin', 'banners'] });
-      toast.success(target.kind === 'announcement' ? '公告已删除' : '轮播图已删除', target.title);
-      setDeleteTarget(null);
+  const bannerDeleteMutation = useMutation({
+    mutationFn: (id: number) => adminApi.banners.remove(id),
+    onSuccess: () => {
+      toast.success('轮播图已删除');
+      setBannerDeleteTarget(null);
+      setBannerDeleteError(null);
+      invalidateBanners();
     },
     onError: (error) => {
-      toast.error('删除失败', extractErrorMessage(error, '请稍后重试'));
+      const message = getApiErrorMessage(error, '删除轮播图失败');
+      setBannerDeleteError(message);
+      toast.error('删除失败', message);
     },
   });
 
-  if (!canView) {
+  if (!canViewAnnouncements && !canViewBanners) {
     return (
-      <ForbiddenState description="当前账号无权访问公告通知或首页轮播图管理，请联系超级管理员开通 announcement.view 或 banner.view 权限。" />
+      <ForbiddenState description="当前账号无权访问公告与轮播管理，请联系超级管理员开通 announcement.view 或 banner.view 权限。" />
     );
   }
 
-  /* ---------------- Announcement handlers ---------------- */
-  const handleAnnouncementSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setAnnFilters({
-      category: categoryInput,
-      status: statusInput,
-      keyword: keywordInput.trim(),
-    });
-    setAnnPage(1);
-  };
-
-  const handleAnnouncementReset = () => {
-    setCategoryInput('');
-    setStatusInput('');
-    setKeywordInput('');
-    setAnnFilters(EMPTY_ANNOUNCEMENT_FILTERS);
-    setAnnPage(1);
-  };
-
   const announcementItems = announcementsQuery.data?.items ?? [];
   const announcementPagination = announcementsQuery.data?.pagination;
-  const announcementsRefreshing =
-    announcementsQuery.isFetching && !announcementsQuery.isPending;
+  const bannerItems = sortBannerItems(bannersQuery.data ?? []);
+  const activeQuery = effectiveTab === 'announcements' ? announcementsQuery : bannersQuery;
+  const activeRefreshing = activeQuery.isFetching && !activeQuery.isPending;
 
-  /* ---------------- Banner handlers ---------------- */
-  const banners = bannersQuery.data ?? [];
-
-  const handleMoveBanner = (index: number, direction: -1 | 1) => {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= banners.length) return;
-    const next = [...banners];
-    const moved = next[index];
-    next[index] = next[targetIndex];
-    next[targetIndex] = moved;
-    const sortPayload = next.map((banner, position) => ({
-      id: banner.id,
-      sort_order: position + 1,
-    }));
-    bannerSortMutation.mutate(sortPayload);
+  /* Announcement handlers */
+  const resetAnnouncementFilters = () => {
+    setAnnouncementKeywordInput('');
+    setAnnouncementKeyword('');
+    setAnnouncementCategory('all');
+    setAnnouncementStatus('all');
+    setAnnouncementPage(1);
   };
 
-  const bannersRefreshing = bannersQuery.isFetching && !bannersQuery.isPending;
+  const openCreateAnnouncementModal = () => {
+    hydratedAnnouncementRef.current = null;
+    setEditingAnnouncement(null);
+    setAnnouncementForm(EMPTY_ANNOUNCEMENT_FORM);
+    setAnnouncementFormErrors({});
+    setAnnouncementModalOpen(true);
+  };
+
+  const openEditAnnouncementModal = (item: AnnouncementItem) => {
+    hydratedAnnouncementRef.current = null;
+    setEditingAnnouncement(item);
+    setAnnouncementForm({
+      title: item.title ?? '',
+      category: item.category,
+      content: item.content ?? '',
+      publisher: item.publisher ?? '',
+      is_pinned: Boolean(item.is_pinned),
+      status: item.status === 'published' ? 'published' : 'draft',
+    });
+    setAnnouncementFormErrors({});
+    setAnnouncementModalOpen(true);
+  };
+
+  const closeAnnouncementModal = () => {
+    if (announcementSaveMutation.isPending) {
+      return;
+    }
+    setAnnouncementModalOpen(false);
+    setEditingAnnouncement(null);
+    setAnnouncementFormErrors({});
+    hydratedAnnouncementRef.current = null;
+  };
+
+  const updateAnnouncementField = <K extends keyof AnnouncementFormState>(
+    key: K,
+    value: AnnouncementFormState[K],
+  ) => {
+    setAnnouncementForm((prev) => ({ ...prev, [key]: value }));
+    setAnnouncementFormErrors((prev) => {
+      if (!(key in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const handleAnnouncementSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const errors: Record<string, string> = {};
+    if (!announcementForm.title.trim()) {
+      errors.title = '请输入公告标题';
+    } else if (announcementForm.title.trim().length > 200) {
+      errors.title = '公告标题长度不能超过 200 个字符';
+    }
+    if (!announcementForm.category) {
+      errors.category = '请选择公告分类';
+    }
+    if (!announcementForm.publisher.trim()) {
+      errors.publisher = '请输入发布机构';
+    } else if (announcementForm.publisher.trim().length > 150) {
+      errors.publisher = '发布机构长度不能超过 150 个字符';
+    }
+    if (!announcementForm.content.trim()) {
+      errors.content = '请输入公告正文';
+    }
+    setAnnouncementFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+    announcementSaveMutation.mutate();
+  };
+
+  /* Banner handlers */
+  const openCreateBannerModal = () => {
+    const maxSort = bannerItems.reduce((max, item) => Math.max(max, item.sort_order), 0);
+    setEditingBanner(null);
+    setBannerForm({
+      ...EMPTY_BANNER_FORM,
+      sort_order: String(bannerItems.length > 0 ? maxSort + 1 : 0),
+    });
+    setBannerFormErrors({});
+    setBannerPreview('');
+    setBannerModalOpen(true);
+  };
+
+  const openEditBannerModal = (item: BannerItem) => {
+    const imagePath = item.image_path || item.image_url || '';
+    setEditingBanner(item);
+    setBannerForm({
+      title: item.title ?? '',
+      image_path: imagePath,
+      target_type: item.target_type,
+      target_id: item.target_id !== null && item.target_id !== undefined ? String(item.target_id) : '',
+      sort_order: String(item.sort_order ?? 0),
+    });
+    setBannerFormErrors({});
+    setBannerPreview(resolveMediaUrl(imagePath));
+    setBannerModalOpen(true);
+  };
+
+  const closeBannerModal = () => {
+    if (bannerSaveMutation.isPending || bannerUploadMutation.isPending) {
+      return;
+    }
+    setBannerModalOpen(false);
+    setEditingBanner(null);
+    setBannerFormErrors({});
+    setBannerPreview('');
+  };
+
+  const updateBannerField = <K extends keyof BannerFormState>(
+    key: K,
+    value: BannerFormState[K],
+  ) => {
+    setBannerForm((prev) => ({ ...prev, [key]: value }));
+    setBannerFormErrors((prev) => {
+      if (!(key in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const handleBannerFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast.warning('仅支持 JPG / PNG / WebP 图片', '请选择符合要求的轮播图片。');
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast.warning('图片大小超出限制', '单张轮播图片不能超过 10 MB。');
+      return;
+    }
+    bannerUploadMutation.mutate(file);
+  };
+
+  const handleBannerSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const errors: Record<string, string> = {};
+    if (!bannerForm.title.trim()) {
+      errors.title = '请输入轮播图标题';
+    } else if (bannerForm.title.trim().length > 120) {
+      errors.title = '轮播图标题长度不能超过 120 个字符';
+    }
+    if (!bannerForm.image_path.trim()) {
+      errors.image_path = '请上传轮播图片';
+    }
+    if (!BANNER_TARGET_TYPES.includes(bannerForm.target_type)) {
+      errors.target_type = '不支持的跳转类型';
+    }
+    if (bannerForm.target_type !== 'none') {
+      const targetId = Number(bannerForm.target_id);
+      if (
+        bannerForm.target_id.trim() === '' ||
+        !Number.isInteger(targetId) ||
+        targetId < 1
+      ) {
+        errors.target_id = '请填写有效的目标记录 ID';
+      }
+    }
+    const sortOrder = Number(bannerForm.sort_order);
+    if (
+      bannerForm.sort_order.trim() === '' ||
+      !Number.isInteger(sortOrder) ||
+      sortOrder < 0
+    ) {
+      errors.sort_order = '排序值需为非负整数';
+    }
+    setBannerFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+    bannerSaveMutation.mutate();
+  };
+
+  const bannerImageUrl = bannerPreview || resolveMediaUrl(bannerForm.image_path);
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Heading */}
       <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-secondary">
-            Announcements &amp; Banners · 内容运营
+            Announcements &amp; Banners · 公告与轮播
           </span>
           <h2 className="font-display text-[28px] font-semibold leading-9 tracking-[-0.25px] text-foreground sm:text-[32px] sm:leading-10">
-            公告通知与首页轮播图
+            公告与首页轮播管理
           </h2>
-          <p className="max-w-2xl text-sm leading-[22px] text-muted-foreground">
-            统一维护面向小程序端的公告通知与首页轮播图，支持分类筛选、发布撤回、图片上传与完整排序调整。
+          <p className="max-w-2xl text-xs leading-[18px] text-muted-foreground">
+            管理公告通知的发布、撤回与置顶，以及首页轮播图的图片、跳转目标与展示顺序。
           </p>
         </div>
+
         <div className="flex flex-wrap items-center gap-2.5">
-          {activeTab === 'announcements' ? (
-            <>
-              <Button
-                variant="outline"
-                size="md"
-                loading={announcementsRefreshing}
-                leftIcon={<RefreshCw className="h-4 w-4" />}
-                onClick={() => void announcementsQuery.refetch()}
-              >
-                刷新列表
-              </Button>
-              {canAnnouncementCreate ? (
-                <Button
-                  size="md"
-                  leftIcon={<Plus className="h-4 w-4" />}
-                  onClick={() => setAnnouncementModal({ mode: 'create' })}
-                >
-                  新建公告
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                size="md"
-                loading={bannersRefreshing}
-                leftIcon={<RefreshCw className="h-4 w-4" />}
-                onClick={() => void bannersQuery.refetch()}
-              >
-                刷新列表
-              </Button>
-              {canBannerCreate ? (
-                <Button
-                  size="md"
-                  leftIcon={<Plus className="h-4 w-4" />}
-                  onClick={() => setBannerModal({ mode: 'create' })}
-                >
-                  新建轮播图
-                </Button>
-              ) : null}
-            </>
-          )}
+          <Button
+            variant="outline"
+            size="md"
+            loading={activeRefreshing}
+            disabled={!effectiveTab}
+            leftIcon={<RefreshCw className="h-4 w-4" />}
+            onClick={() => {
+              if (!effectiveTab) return;
+              void activeQuery.refetch();
+            }}
+          >
+            刷新列表
+          </Button>
+          {effectiveTab === 'announcements' && canCreateAnnouncement ? (
+            <Button
+              size="md"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={openCreateAnnouncementModal}
+            >
+              新建公告
+            </Button>
+          ) : null}
+          {effectiveTab === 'banners' && canCreateBanner ? (
+            <Button
+              size="md"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={openCreateBannerModal}
+            >
+              新增轮播图
+            </Button>
+          ) : null}
         </div>
       </section>
 
-      <Card>
+      <Card className="overflow-hidden">
         {/* Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 border-b border-outline-variant px-4 pt-4 sm:px-6">
           {canViewAnnouncements ? (
             <button
               type="button"
               onClick={() => setActiveTab('announcements')}
-              aria-pressed={activeTab === 'announcements'}
-              className={`relative -mb-px inline-flex h-10 items-center gap-2 rounded-t-md border-b-2 px-3 text-sm font-medium transition-state focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                activeTab === 'announcements'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
+              aria-pressed={effectiveTab === 'announcements'}
+              className={
+                effectiveTab === 'announcements'
+                  ? 'relative -mb-px inline-flex h-10 items-center gap-1.5 rounded-t-md border-b-2 border-primary px-3 text-sm font-medium text-primary transition-state focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  : 'relative -mb-px inline-flex h-10 items-center gap-1.5 rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-state hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              }
             >
               <Megaphone className="h-4 w-4" aria-hidden="true" />
               公告通知
-              {activeTab === 'announcements' ? (
+              {effectiveTab === 'announcements' ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
               ) : null}
             </button>
           ) : null}
-
           {canViewBanners ? (
             <button
               type="button"
               onClick={() => setActiveTab('banners')}
-              aria-pressed={activeTab === 'banners'}
-              className={`relative -mb-px inline-flex h-10 items-center gap-2 rounded-t-md border-b-2 px-3 text-sm font-medium transition-state focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                activeTab === 'banners'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
+              aria-pressed={effectiveTab === 'banners'}
+              className={
+                effectiveTab === 'banners'
+                  ? 'relative -mb-px inline-flex h-10 items-center gap-1.5 rounded-t-md border-b-2 border-primary px-3 text-sm font-medium text-primary transition-state focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  : 'relative -mb-px inline-flex h-10 items-center gap-1.5 rounded-t-md border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground transition-state hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              }
             >
               <ImageIcon className="h-4 w-4" aria-hidden="true" />
               首页轮播图
-              {activeTab === 'banners' ? (
+              {effectiveTab === 'banners' ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
               ) : null}
             </button>
           ) : null}
         </div>
 
-        {/* ================= Tab 1: 公告通知 ================= */}
-        {activeTab === 'announcements' ? (
+        {effectiveTab === 'announcements' ? (
           <>
+            {/* Announcement filters */}
             <div className="border-b border-outline-variant px-4 py-4 sm:px-6">
-              <form
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(150px,0.8fr)_minmax(150px,0.8fr)_minmax(220px,1.4fr)_auto]"
-                onSubmit={handleAnnouncementSearch}
-                noValidate
-              >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <Input
+                  label="搜索公告"
+                  leftIcon={Search}
+                  placeholder="标题 / 发布机构 / 正文关键词"
+                  value={announcementKeywordInput}
+                  onChange={(event) => setAnnouncementKeywordInput(event.target.value)}
+                />
                 <Select
                   label="公告分类"
-                  value={categoryInput}
-                  onChange={(event) =>
-                    setCategoryInput(event.target.value as AnnouncementCategory | '')
-                  }
-                  containerClassName="justify-end"
+                  value={announcementCategory}
+                  onChange={(event) => {
+                    setAnnouncementCategory(event.target.value as AnnouncementCategoryFilter);
+                    setAnnouncementPage(1);
+                  }}
                 >
-                  <option value="">全部分类</option>
-                  {ANNOUNCEMENT_CATEGORIES.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
+                  <option value="all">全部分类</option>
+                  {(Object.keys(ANNOUNCEMENT_CATEGORY_LABELS) as AnnouncementCategory[]).map(
+                    (key) => (
+                      <option key={key} value={key}>
+                        {ANNOUNCEMENT_CATEGORY_LABELS[key]}
+                      </option>
+                    ),
+                  )}
                 </Select>
                 <Select
-                  label="发布状态"
-                  value={statusInput}
-                  onChange={(event) =>
-                    setStatusInput(event.target.value as AnnouncementStatus | '')
-                  }
-                  containerClassName="justify-end"
+                  label="公告状态"
+                  value={announcementStatus}
+                  onChange={(event) => {
+                    setAnnouncementStatus(event.target.value as AnnouncementStatusFilter);
+                    setAnnouncementPage(1);
+                  }}
                 >
-                  <option value="">全部状态</option>
-                  {ANNOUNCEMENT_STATUSES.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
+                  <option value="all">全部状态</option>
+                  <option value="draft">草稿</option>
+                  <option value="published">已发布</option>
+                  <option value="withdrawn">已撤回</option>
                 </Select>
-                <Input
-                  label="关键词"
-                  value={keywordInput}
-                  onChange={(event) => setKeywordInput(event.target.value)}
-                  placeholder="公告标题 / 发布人"
-                  leftIcon={Search}
-                  maxLength={100}
-                  containerClassName="justify-end"
-                />
-                <div className="flex items-end gap-2 sm:col-span-2 xl:col-span-1">
-                  <Button type="submit" leftIcon={<Search className="h-4 w-4" />}>
-                    查询
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    leftIcon={<RotateCcw className="h-4 w-4" />}
-                    onClick={handleAnnouncementReset}
-                  >
-                    重置
+                <div className="flex items-end justify-end">
+                  <Button variant="ghost" size="md" onClick={resetAnnouncementFilters}>
+                    重置筛选
                   </Button>
                 </div>
-              </form>
+              </div>
+              <p className="numeric-tabular mt-3 text-xs text-muted-foreground">
+                当前筛选共 {formatNumber(announcementPagination?.total ?? 0)} 条公告
+              </p>
             </div>
 
+            {/* Announcements table */}
             {announcementsQuery.isPending ? (
               <div className="p-4 sm:p-6">
-                <LoadingState compact title="正在加载公告通知…" description="正在获取公告列表。" />
+                <LoadingState
+                  compact
+                  title="正在加载公告通知…"
+                  description="正在获取公告列表、发布状态与浏览量。"
+                />
               </div>
             ) : announcementsQuery.isError ? (
-              announcementsQuery.error instanceof ApiError &&
-              announcementsQuery.error.isForbidden ? (
-                <div className="p-4 sm:p-6">
-                  <ForbiddenState description="当前账号无权查看公告通知列表。" />
-                </div>
-              ) : (
-                <div className="p-4 sm:p-6">
+              <div className="p-4 sm:p-6">
+                {announcementsQuery.error instanceof ApiError &&
+                announcementsQuery.error.isForbidden ? (
+                  <ForbiddenState
+                    compact
+                    description="当前账号无权查看公告通知，请联系超级管理员开通 announcement.view 权限。"
+                  />
+                ) : (
                   <ErrorState
-                    description={
-                      announcementsQuery.error instanceof ApiError
-                        ? announcementsQuery.error.message
-                        : '公告通知列表加载失败，请稍后重试。'
-                    }
+                    compact
+                    description={getApiErrorMessage(
+                      announcementsQuery.error,
+                      '公告列表加载失败，请稍后重试。',
+                    )}
                     onRetry={() => void announcementsQuery.refetch()}
                   />
-                </div>
-              )
+                )}
+              </div>
             ) : announcementItems.length === 0 ? (
               <div className="p-4 sm:p-6">
                 <EmptyState
-                  title="暂无符合条件的公告通知"
-                  description="可以调整分类、状态或关键词后重新查询，或新建一条公告。"
+                  compact
+                  title="暂无公告通知"
+                  description={
+                    announcementKeyword ||
+                    announcementCategory !== 'all' ||
+                    announcementStatus !== 'all'
+                      ? '当前筛选条件下没有匹配的公告通知。'
+                      : '还没有创建公告通知，创建并发布后即可在小程序端展示。'
+                  }
                   action={
-                    <Button variant="outline" size="sm" onClick={handleAnnouncementReset}>
-                      清空筛选条件
-                    </Button>
+                    canCreateAnnouncement ? (
+                      <Button
+                        size="sm"
+                        leftIcon={<Plus className="h-3.5 w-3.5" />}
+                        onClick={openCreateAnnouncementModal}
+                      >
+                        新建公告
+                      </Button>
+                    ) : undefined
                   }
                 />
               </div>
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+                  <table className="w-full min-w-[1100px] text-left text-sm">
                     <thead>
-                      <tr className="border-b border-outline-variant bg-surface-low/70 text-xs text-muted-foreground">
-                        <th scope="col" className="px-4 py-3 font-medium sm:px-6">
-                          公告标题
-                        </th>
-                        <th scope="col" className="px-4 py-3 font-medium">
-                          分类
-                        </th>
-                        <th scope="col" className="px-4 py-3 font-medium">
-                          状态
-                        </th>
-                        <th scope="col" className="px-4 py-3 font-medium">
-                          发布人
-                        </th>
-                        <th scope="col" className="px-4 py-3 text-right font-medium">
-                          浏览量
-                        </th>
-                        <th scope="col" className="px-4 py-3 font-medium">
-                          发布时间
-                        </th>
-                        <th scope="col" className="px-4 py-3 text-right font-medium sm:px-6">
-                          操作
-                        </th>
+                      <tr className="border-b border-outline-variant bg-surface-low text-xs text-muted-foreground">
+                        <th className="px-4 py-3 font-medium sm:px-6">公告标题</th>
+                        <th className="px-4 py-3 font-medium">分类</th>
+                        <th className="px-4 py-3 font-medium">发布机构</th>
+                        <th className="px-4 py-3 text-right font-medium">浏览量</th>
+                        <th className="px-4 py-3 font-medium">发布时间</th>
+                        <th className="px-4 py-3 font-medium">状态</th>
+                        <th className="px-4 py-3 text-right font-medium sm:px-6">操作</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-outline-variant/70">
+                    <tbody className="divide-y divide-outline-variant/60">
                       {announcementItems.map((item) => {
-                        const statusMeta = announcementStatusMeta(item.status);
-                        const statusPending =
+                        const statusMeta = ANNOUNCEMENT_STATUS_META[item.status] ?? {
+                          label: item.status,
+                          variant: 'neutral' as BadgeVariant,
+                        };
+                        const statusUpdating =
                           announcementStatusMutation.isPending &&
                           announcementStatusMutation.variables?.id === item.id;
+                        const isPublished = item.status === 'published';
+
                         return (
                           <tr
                             key={item.id}
-                            className="align-top transition-state hover:bg-surface-low/60"
+                            className="align-top transition-colors hover:bg-surface-low/60"
                           >
                             <td className="px-4 py-3.5 sm:px-6">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-medium text-foreground">{item.title}</span>
-                                {item.is_pinned ? (
-                                  <Badge variant="primary" size="sm">
-                                    置顶
-                                  </Badge>
-                                ) : null}
+                              <div className="flex flex-col gap-1.5">
+                                <p className="max-w-[340px] font-medium text-foreground">
+                                  {item.title}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {item.is_pinned ? (
+                                    <Badge variant="primary" size="sm">
+                                      <Pin className="h-3 w-3" aria-hidden="true" />
+                                      置顶
+                                    </Badge>
+                                  ) : null}
+                                  <span className="text-[11px] text-muted-foreground">
+                                    公告 ID #{item.id}
+                                  </span>
+                                </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3.5">
-                              <Badge variant="outline" size="sm">
-                                {announcementCategoryLabel(item.category)}
-                              </Badge>
+                            <td className="px-4 py-3.5 text-xs text-foreground">
+                              {ANNOUNCEMENT_CATEGORY_LABELS[item.category] ?? item.category}
+                            </td>
+                            <td className="px-4 py-3.5 text-xs text-foreground">
+                              {item.publisher || '—'}
+                            </td>
+                            <td className="numeric-tabular px-4 py-3.5 text-right font-mono text-xs text-foreground">
+                              {formatNumber(item.view_count)}
+                            </td>
+                            <td className="numeric-tabular px-4 py-3.5 font-mono text-xs text-muted-foreground">
+                              {formatDateTime(item.published_at)}
                             </td>
                             <td className="px-4 py-3.5">
                               <Badge variant={statusMeta.variant} size="sm" dot>
                                 {statusMeta.label}
                               </Badge>
                             </td>
-                            <td className="px-4 py-3.5 text-xs text-muted-foreground">
-                              {item.publisher || '—'}
-                            </td>
-                            <td className="numeric-tabular px-4 py-3.5 text-right font-mono text-xs text-foreground">
-                              {item.view_count}
-                            </td>
-                            <td className="numeric-tabular px-4 py-3.5 text-xs text-muted-foreground">
-                              {formatDateTime(item.published_at)}
-                            </td>
                             <td className="px-4 py-3.5 sm:px-6">
                               <div className="flex flex-wrap items-center justify-end gap-1.5">
-                                {canAnnouncementUpdate ? (
+                                {canUpdateAnnouncement ? (
                                   <Button
                                     variant="outline"
                                     size="sm"
                                     leftIcon={<Pencil className="h-3.5 w-3.5" />}
-                                    onClick={() =>
-                                      setAnnouncementModal({ mode: 'edit', item })
-                                    }
+                                    onClick={() => openEditAnnouncementModal(item)}
                                   >
                                     编辑
                                   </Button>
                                 ) : null}
-                                {canAnnouncementStatus ? (
-                                  <Button
-                                    variant={
-                                      item.status === 'published' ? 'outline' : 'primary'
-                                    }
-                                    size="sm"
-                                    loading={statusPending}
-                                    leftIcon={
-                                      item.status === 'published' ? (
-                                        <EyeOff className="h-3.5 w-3.5" />
-                                      ) : (
-                                        <CheckCircle2 className="h-3.5 w-3.5" />
-                                      )
-                                    }
-                                    onClick={() => announcementStatusMutation.mutate(item)}
-                                  >
-                                    {item.status === 'published' ? '撤回' : '发布'}
-                                  </Button>
-                                ) : null}
-                                {canAnnouncementDelete ? (
+                                {canChangeAnnouncementStatus ? (
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                                    loading={statusUpdating}
+                                    leftIcon={
+                                      isPublished ? (
+                                        <EyeOff className="h-3.5 w-3.5" />
+                                      ) : (
+                                        <Send className="h-3.5 w-3.5" />
+                                      )
+                                    }
                                     onClick={() =>
-                                      setDeleteTarget({
-                                        kind: 'announcement',
+                                      announcementStatusMutation.mutate({
                                         id: item.id,
-                                        title: item.title,
+                                        next: isPublished ? 'withdrawn' : 'published',
                                       })
                                     }
+                                  >
+                                    {isPublished ? '撤回' : '发布'}
+                                  </Button>
+                                ) : null}
+                                {canDeleteAnnouncement ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-destructive hover:bg-destructive-container"
+                                    leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                                    onClick={() => {
+                                      setAnnouncementDeleteError(null);
+                                      setAnnouncementDeleteTarget(item);
+                                    }}
                                   >
                                     删除
                                   </Button>
@@ -1293,294 +1028,462 @@ export function AnnouncementsPage() {
                     </tbody>
                   </table>
                 </div>
-
                 {announcementPagination ? (
                   <Pagination
-                    page={announcementPagination.page}
-                    pageSize={announcementPagination.page_size}
+                    page={announcementPage}
+                    pageSize={announcementPageSize}
                     total={announcementPagination.total}
                     totalPages={announcementPagination.total_pages}
-                    onChange={setAnnPage}
-                    onPageSizeChange={(nextPageSize) => {
-                      setAnnPageSize(nextPageSize);
-                      setAnnPage(1);
+                    onChange={setAnnouncementPage}
+                    onPageSizeChange={(nextSize) => {
+                      setAnnouncementPageSize(nextSize);
+                      setAnnouncementPage(1);
                     }}
                   />
                 ) : null}
               </>
             )}
           </>
-        ) : null}
-
-        {/* ================= Tab 2: 首页轮播图 ================= */}
-        {activeTab === 'banners' ? (
+        ) : (
           <>
+            {/* Banners table */}
             {bannersQuery.isPending ? (
               <div className="p-4 sm:p-6">
                 <LoadingState
                   compact
                   title="正在加载首页轮播图…"
-                  description="正在获取完整轮播图列表及排序。"
+                  description="正在获取轮播图列表与展示顺序。"
                 />
               </div>
             ) : bannersQuery.isError ? (
-              bannersQuery.error instanceof ApiError && bannersQuery.error.isForbidden ? (
-                <div className="p-4 sm:p-6">
-                  <ForbiddenState description="当前账号无权查看首页轮播图列表。" />
-                </div>
-              ) : (
-                <div className="p-4 sm:p-6">
+              <div className="p-4 sm:p-6">
+                {bannersQuery.error instanceof ApiError && bannersQuery.error.isForbidden ? (
+                  <ForbiddenState
+                    compact
+                    description="当前账号无权查看首页轮播图，请联系超级管理员开通 banner.view 权限。"
+                  />
+                ) : (
                   <ErrorState
-                    description={
-                      bannersQuery.error instanceof ApiError
-                        ? bannersQuery.error.message
-                        : '首页轮播图列表加载失败，请稍后重试。'
-                    }
+                    compact
+                    description={getApiErrorMessage(
+                      bannersQuery.error,
+                      '轮播图列表加载失败，请稍后重试。',
+                    )}
                     onRetry={() => void bannersQuery.refetch()}
                   />
-                </div>
-              )
-            ) : banners.length === 0 ? (
+                )}
+              </div>
+            ) : bannerItems.length === 0 ? (
               <div className="p-4 sm:p-6">
                 <EmptyState
+                  compact
                   title="暂无首页轮播图"
-                  description="创建轮播图并上传图片后，可在此调整启用状态与展示顺序。"
+                  description="还没有配置首页轮播图，新增并启用后即可在小程序首页展示。"
                   action={
-                    canBannerCreate ? (
+                    canCreateBanner ? (
                       <Button
-                        variant="outline"
                         size="sm"
                         leftIcon={<Plus className="h-3.5 w-3.5" />}
-                        onClick={() => setBannerModal({ mode: 'create' })}
+                        onClick={openCreateBannerModal}
                       >
-                        新建轮播图
+                        新增轮播图
                       </Button>
                     ) : undefined
                   }
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-outline-variant bg-surface-low/70 text-xs text-muted-foreground">
-                      <th scope="col" className="px-4 py-3 font-medium sm:px-6">
-                        排序
-                      </th>
-                      <th scope="col" className="px-4 py-3 font-medium">
-                        图片
-                      </th>
-                      <th scope="col" className="px-4 py-3 font-medium">
-                        标题
-                      </th>
-                      <th scope="col" className="px-4 py-3 font-medium">
-                        跳转目标
-                      </th>
-                      <th scope="col" className="px-4 py-3 font-medium">
-                        状态
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-right font-medium sm:px-6">
-                        操作
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-outline-variant/70">
-                    {banners.map((banner, index) => {
-                      const imageSrc = resolveMediaUrl(banner.image_url || banner.image_path);
-                      const statusPending =
-                        bannerStatusMutation.isPending &&
-                        bannerStatusMutation.variables?.id === banner.id;
-                      const sortPending = bannerSortMutation.isPending;
-                      const targetSummary =
-                        banner.target_type === 'none'
-                          ? '不跳转'
-                          : `${bannerTargetLabel(banner.target_type)}${
-                              banner.target_id !== null && banner.target_id !== undefined
-                                ? ` #${banner.target_id}`
-                                : ''
-                            }`;
+              <div>
+                <div className="border-b border-outline-variant px-4 py-3 text-xs text-muted-foreground sm:px-6">
+                  共 {formatNumber(bannerItems.length)} 张轮播图，按排序值由小到大展示；上移 / 下移会重新提交全量排序。
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[1100px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-outline-variant bg-surface-low text-xs text-muted-foreground">
+                        <th className="px-4 py-3 font-medium sm:px-6">轮播图片</th>
+                        <th className="px-4 py-3 font-medium">标题</th>
+                        <th className="px-4 py-3 font-medium">跳转目标</th>
+                        <th className="px-4 py-3 font-medium">排序</th>
+                        <th className="px-4 py-3 font-medium">状态</th>
+                        <th className="px-4 py-3 text-right font-medium sm:px-6">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-outline-variant/60">
+                      {bannerItems.map((banner, index) => {
+                        const imageUrl = resolveMediaUrl(banner.image_path || banner.image_url);
+                        const statusUpdating =
+                          bannerStatusMutation.isPending &&
+                          bannerStatusMutation.variables?.id === banner.id;
+                        const sortPendingUp =
+                          bannerSortMutation.isPending &&
+                          bannerSortMutation.variables?.id === banner.id &&
+                          bannerSortMutation.variables?.direction === -1;
+                        const sortPendingDown =
+                          bannerSortMutation.isPending &&
+                          bannerSortMutation.variables?.id === banner.id &&
+                          bannerSortMutation.variables?.direction === 1;
 
-                      return (
-                        <tr
-                          key={banner.id}
-                          className="align-top transition-state hover:bg-surface-low/60"
-                        >
-                          <td className="px-4 py-3.5 sm:px-6">
-                            <div className="flex flex-col items-start gap-2">
-                              <span className="numeric-tabular inline-flex min-w-8 items-center justify-center rounded-md border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
-                                {banner.sort_order}
-                              </span>
-                              {canBannerSort ? (
-                                <div className="flex items-center gap-1">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-7 px-2"
-                                    aria-label="上移轮播图"
-                                    disabled={index === 0 || sortPending}
-                                    onClick={() => handleMoveBanner(index, -1)}
-                                    leftIcon={<ChevronUp className="h-3.5 w-3.5" />}
-                                  >
-                                    上移
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-7 px-2"
-                                    aria-label="下移轮播图"
-                                    disabled={index === banners.length - 1 || sortPending}
-                                    onClick={() => handleMoveBanner(index, 1)}
-                                    leftIcon={<ChevronDown className="h-3.5 w-3.5" />}
-                                  >
-                                    下移
-                                  </Button>
-                                </div>
-                              ) : null}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="flex h-16 w-28 items-center justify-center overflow-hidden rounded-md border border-outline-variant bg-surface-low">
-                              {imageSrc ? (
-                                <img
-                                  src={imageSrc}
-                                  alt={banner.title}
-                                  className="h-full w-full object-cover"
-                                />
-                              ) : (
-                                <ImageIcon
-                                  className="h-5 w-5 text-muted-foreground"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <span className="font-medium text-foreground">{banner.title}</span>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="flex flex-col gap-1 text-xs">
-                              <span className="text-foreground">{targetSummary}</span>
-                              {banner.target_summary ? (
-                                <span className="max-w-[240px] whitespace-normal break-words text-muted-foreground">
-                                  {banner.target_summary}
+                        return (
+                          <tr
+                            key={banner.id}
+                            className="align-middle transition-colors hover:bg-surface-low/60"
+                          >
+                            <td className="px-4 py-3 sm:px-6">
+                              <div className="h-16 w-28 overflow-hidden rounded-md border border-outline-variant bg-surface-container">
+                                {imageUrl ? (
+                                  <img
+                                    src={imageUrl}
+                                    alt={banner.title}
+                                    className="h-full w-full object-cover"
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <span className="flex h-full w-full items-center justify-center text-outline">
+                                    <ImageIcon className="h-5 w-5" aria-hidden="true" />
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <p className="max-w-[220px] font-medium text-foreground">
+                                {banner.title}
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                轮播图 ID #{banner.id}
+                              </p>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex flex-col gap-1 text-xs">
+                                <span className="text-foreground">
+                                  {BANNER_TARGET_LABELS[banner.target_type] ??
+                                    banner.target_type}
+                                  {banner.target_type !== 'none' && banner.target_id !== null
+                                    ? ` #${banner.target_id}`
+                                    : ''}
                                 </span>
-                              ) : null}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <Badge
-                              variant={banner.is_enabled ? 'success' : 'neutral'}
-                              size="sm"
-                              dot
-                            >
-                              {banner.is_enabled ? '已启用' : '已停用'}
-                            </Badge>
-                          </td>
-                          <td className="px-4 py-3.5 sm:px-6">
-                            <div className="flex flex-wrap items-center justify-end gap-1.5">
-                              {canBannerUpdate ? (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  leftIcon={<Pencil className="h-3.5 w-3.5" />}
-                                  onClick={() => setBannerModal({ mode: 'edit', item: banner })}
-                                >
-                                  编辑
-                                </Button>
-                              ) : null}
-                              {canBannerStatus ? (
-                                <Button
-                                  variant={banner.is_enabled ? 'outline' : 'primary'}
-                                  size="sm"
-                                  loading={statusPending}
-                                  leftIcon={
-                                    banner.is_enabled ? (
-                                      <EyeOff className="h-3.5 w-3.5" />
-                                    ) : (
-                                      <CheckCircle2 className="h-3.5 w-3.5" />
-                                    )
-                                  }
-                                  onClick={() => bannerStatusMutation.mutate(banner)}
-                                >
-                                  {banner.is_enabled ? '停用' : '启用'}
-                                </Button>
-                              ) : null}
-                              {canBannerDelete ? (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  leftIcon={<Trash2 className="h-3.5 w-3.5" />}
-                                  onClick={() =>
-                                    setDeleteTarget({
-                                      kind: 'banner',
-                                      id: banner.id,
-                                      title: banner.title,
-                                    })
-                                  }
-                                >
-                                  删除
-                                </Button>
-                              ) : null}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                                {banner.target_summary ? (
+                                  <span className="max-w-[220px] truncate text-muted-foreground">
+                                    {banner.target_summary}
+                                  </span>
+                                ) : null}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <span className="numeric-tabular inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-outline-variant bg-surface-low px-2 font-mono text-xs font-semibold text-foreground">
+                                  {formatNumber(banner.sort_order)}
+                                </span>
+                                {canSortBanner ? (
+                                  <div className="flex items-center gap-1">
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="h-8 w-8"
+                                      aria-label="上移轮播图"
+                                      disabled={
+                                        index === 0 || bannerSortMutation.isPending
+                                      }
+                                      loading={sortPendingUp}
+                                      onClick={() =>
+                                        bannerSortMutation.mutate({
+                                          id: banner.id,
+                                          direction: -1,
+                                        })
+                                      }
+                                    >
+                                      <ArrowUp className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="h-8 w-8"
+                                      aria-label="下移轮播图"
+                                      disabled={
+                                        index === bannerItems.length - 1 ||
+                                        bannerSortMutation.isPending
+                                      }
+                                      loading={sortPendingDown}
+                                      onClick={() =>
+                                        bannerSortMutation.mutate({
+                                          id: banner.id,
+                                          direction: 1,
+                                        })
+                                      }
+                                    >
+                                      <ArrowDown className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                ) : null}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <Badge
+                                variant={banner.is_enabled ? 'success' : 'neutral'}
+                                size="sm"
+                                dot
+                              >
+                                {banner.is_enabled ? '启用' : '停用'}
+                              </Badge>
+                            </td>
+                            <td className="px-4 py-3 sm:px-6">
+                              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                                {canUpdateBanner ? (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    leftIcon={<Pencil className="h-3.5 w-3.5" />}
+                                    onClick={() => openEditBannerModal(banner)}
+                                  >
+                                    编辑
+                                  </Button>
+                                ) : null}
+                                {canChangeBannerStatus ? (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    loading={statusUpdating}
+                                    leftIcon={
+                                      banner.is_enabled ? (
+                                        <PowerOff className="h-3.5 w-3.5" />
+                                      ) : (
+                                        <Power className="h-3.5 w-3.5" />
+                                      )
+                                    }
+                                    onClick={() =>
+                                      bannerStatusMutation.mutate({
+                                        id: banner.id,
+                                        isEnabled: !banner.is_enabled,
+                                      })
+                                    }
+                                  >
+                                    {banner.is_enabled ? '停用' : '启用'}
+                                  </Button>
+                                ) : null}
+                                {canDeleteBanner ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-destructive hover:bg-destructive-container"
+                                    leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                                    onClick={() => {
+                                      setBannerDeleteError(null);
+                                      setBannerDeleteTarget(banner);
+                                    }}
+                                  >
+                                    删除
+                                  </Button>
+                                ) : null}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
-
-            <p className="border-t border-outline-variant px-4 py-3 text-[11px] leading-4 text-muted-foreground sm:px-6">
-              说明：轮播图按 sort_order 升序展示；上移 / 下移会基于全部轮播图重新生成完整排序（A-BAN-05），确保顺序连续一致。
-            </p>
           </>
-        ) : null}
+        )}
       </Card>
 
       {/* Announcement create / edit modal */}
-      <AnnouncementFormModal
-        open={Boolean(announcementModal)}
-        editing={announcementModal?.mode === 'edit' ? announcementModal.item : null}
-        onClose={() => setAnnouncementModal(null)}
-      />
-
-      {/* Banner create / edit modal */}
-      <BannerFormModal
-        open={Boolean(bannerModal)}
-        editing={bannerModal?.mode === 'edit' ? bannerModal.item : null}
-        onClose={() => setBannerModal(null)}
-      />
-
-      {/* Delete confirmation modal */}
       <Modal
-        open={Boolean(deleteTarget)}
-        onClose={() => {
-          if (!deleteMutation.isPending) setDeleteTarget(null);
-        }}
-        dismissible={!deleteMutation.isPending}
-        size="sm"
-        title="确认删除"
+        open={announcementModalOpen}
+        onClose={closeAnnouncementModal}
+        title={editingAnnouncement ? '编辑公告' : '新建公告'}
         description={
-          deleteTarget
-            ? `确定要删除${deleteTarget.kind === 'announcement' ? '公告通知' : '首页轮播图'}“${deleteTarget.title}”吗？该操作不可恢复。`
-            : undefined
+          editingAnnouncement
+            ? '修改公告标题、分类、正文、发布机构与置顶设置；发布/撤回请在公告列表操作。'
+            : '填写公告内容，可选择保存为草稿或直接发布。'
         }
+        size="lg"
+        dismissible={!announcementSaveMutation.isPending}
         footer={
           <>
             <Button
               variant="outline"
-              disabled={deleteMutation.isPending}
-              onClick={() => setDeleteTarget(null)}
+              disabled={announcementSaveMutation.isPending}
+              onClick={closeAnnouncementModal}
+            >
+              取消
+            </Button>
+            <Button
+              type="submit"
+              form="announcement-form"
+              loading={announcementSaveMutation.isPending}
+              disabled={
+                editingAnnouncement !== null &&
+                (editDetailQuery.isPending || editDetailQuery.isError)
+              }
+            >
+              {editingAnnouncement ? '保存修改' : '保存公告'}
+            </Button>
+          </>
+        }
+      >
+        {editingAnnouncement !== null && editDetailQuery.isPending ? (
+          <LoadingState
+            compact
+            className="rounded-none border-0 shadow-none"
+            title="正在加载公告详情…"
+            description="正在获取公告完整内容。"
+          />
+        ) : editingAnnouncement !== null && editDetailQuery.isError ? (
+          <ErrorState
+            compact
+            className="rounded-none border-0 shadow-none"
+            description={getApiErrorMessage(editDetailQuery.error, '公告详情加载失败，请稍后重试。')}
+            onRetry={() => void editDetailQuery.refetch()}
+          />
+        ) : (
+          <form
+            id="announcement-form"
+            onSubmit={handleAnnouncementSubmit}
+            noValidate
+            className="flex flex-col gap-4"
+          >
+            <Input
+              label="公告标题"
+              required
+              value={announcementForm.title}
+              placeholder="请输入公告标题"
+              maxLength={200}
+              error={announcementFormErrors.title}
+              disabled={announcementSaveMutation.isPending}
+              onChange={(event) => updateAnnouncementField('title', event.target.value)}
+            />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Select
+                label="公告分类"
+                required
+                value={announcementForm.category}
+                error={announcementFormErrors.category}
+                disabled={announcementSaveMutation.isPending}
+                onChange={(event) =>
+                  updateAnnouncementField(
+                    'category',
+                    event.target.value as AnnouncementCategory,
+                  )
+                }
+              >
+                {(Object.keys(ANNOUNCEMENT_CATEGORY_LABELS) as AnnouncementCategory[]).map(
+                  (key) => (
+                    <option key={key} value={key}>
+                      {ANNOUNCEMENT_CATEGORY_LABELS[key]}
+                    </option>
+                  ),
+                )}
+              </Select>
+              <Input
+                label="发布机构"
+                required
+                value={announcementForm.publisher}
+                placeholder="例如 青麓标本馆"
+                maxLength={150}
+                error={announcementFormErrors.publisher}
+                disabled={announcementSaveMutation.isPending}
+                onChange={(event) => updateAnnouncementField('publisher', event.target.value)}
+              />
+            </div>
+            <Textarea
+              label="公告正文（HTML）"
+              required
+              rows={10}
+              value={announcementForm.content}
+              placeholder="请输入公告正文内容，支持基础 HTML 标签"
+              error={announcementFormErrors.content}
+              disabled={announcementSaveMutation.isPending}
+              onChange={(event) => updateAnnouncementField('content', event.target.value)}
+            />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {!editingAnnouncement ? (
+                <Select
+                  label="保存状态"
+                  value={announcementForm.status}
+                  hint="草稿仅后台可见，发布后在小程序端展示"
+                  error={announcementFormErrors.status}
+                  disabled={announcementSaveMutation.isPending}
+                  onChange={(event) =>
+                    updateAnnouncementField(
+                      'status',
+                      event.target.value as PublishableAnnouncementStatus,
+                    )
+                  }
+                >
+                  <option value="draft">保存为草稿</option>
+                  <option value="published">保存并发布</option>
+                </Select>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-foreground">当前状态</span>
+                  <div className="flex h-10 items-center rounded-md border border-outline-variant bg-surface-container px-3 text-sm text-muted-foreground">
+                    {editingAnnouncement
+                      ? ANNOUNCEMENT_STATUS_META[editingAnnouncement.status]?.label ??
+                        editingAnnouncement.status
+                      : '—'}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    发布 / 撤回请通过公告列表的状态按钮操作
+                  </p>
+                </div>
+              )}
+              <label className="flex items-start gap-2.5 self-start rounded-md border border-outline-variant bg-surface-low/70 px-3 py-2.5 sm:mt-6">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary/30"
+                  checked={announcementForm.is_pinned}
+                  disabled={announcementSaveMutation.isPending}
+                  onChange={(event) =>
+                    updateAnnouncementField('is_pinned', event.target.checked)
+                  }
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-medium text-foreground">置顶公告</span>
+                  <span className="text-xs leading-[18px] text-muted-foreground">
+                    置顶公告将在小程序端公告列表中优先展示。
+                  </span>
+                </span>
+              </label>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Announcement delete confirm modal */}
+      <Modal
+        open={Boolean(announcementDeleteTarget)}
+        onClose={() => {
+          if (!announcementDeleteMutation.isPending) {
+            setAnnouncementDeleteTarget(null);
+            setAnnouncementDeleteError(null);
+          }
+        }}
+        title="确认删除公告"
+        description="删除后该公告将不再出现在列表中。"
+        size="sm"
+        dismissible={!announcementDeleteMutation.isPending}
+        footer={
+          <>
+            <Button
+              variant="outline"
+              disabled={announcementDeleteMutation.isPending}
+              onClick={() => {
+                setAnnouncementDeleteTarget(null);
+                setAnnouncementDeleteError(null);
+              }}
             >
               取消
             </Button>
             <Button
               variant="danger"
-              loading={deleteMutation.isPending}
+              loading={announcementDeleteMutation.isPending}
               leftIcon={<Trash2 className="h-4 w-4" />}
               onClick={() => {
-                if (deleteTarget) deleteMutation.mutate(deleteTarget);
+                if (announcementDeleteTarget) {
+                  announcementDeleteMutation.mutate(announcementDeleteTarget.id);
+                }
               }}
             >
               确认删除
@@ -1588,11 +1491,259 @@ export function AnnouncementsPage() {
           </>
         }
       >
-        <p className="text-sm leading-6 text-muted-foreground">
-          {deleteTarget?.kind === 'announcement'
-            ? '删除后该公告将不再展示于小程序端，相关操作记录会写入审计日志。'
-            : '删除后该轮播图将从首页轮播中移除，相关操作记录会写入审计日志。'}
-        </p>
+        {announcementDeleteTarget ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive-container px-3 py-2.5 text-xs leading-5 text-on-destructive-container">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>确认删除公告「{announcementDeleteTarget.title}」吗？该操作不可撤销。</span>
+            </div>
+            {announcementDeleteError ? (
+              <div
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive-container px-3 py-2.5 text-xs leading-5 text-on-destructive-container"
+              >
+                {announcementDeleteError}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </Modal>
+
+      {/* Banner create / edit modal */}
+      <Modal
+        open={bannerModalOpen}
+        onClose={closeBannerModal}
+        title={editingBanner ? '编辑轮播图' : '新增轮播图'}
+        description="维护轮播图标题、图片、跳转目标与排序；启停请通过轮播列表操作。"
+        size="lg"
+        dismissible={!bannerSaveMutation.isPending && !bannerUploadMutation.isPending}
+        footer={
+          <>
+            <Button
+              variant="outline"
+              disabled={bannerSaveMutation.isPending || bannerUploadMutation.isPending}
+              onClick={closeBannerModal}
+            >
+              取消
+            </Button>
+            <Button
+              type="submit"
+              form="banner-form"
+              loading={bannerSaveMutation.isPending}
+              disabled={bannerUploadMutation.isPending}
+            >
+              {editingBanner ? '保存修改' : '创建轮播图'}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="banner-form"
+          onSubmit={handleBannerSubmit}
+          noValidate
+          className="flex flex-col gap-4"
+        >
+          <Input
+            label="轮播图标题"
+            required
+            value={bannerForm.title}
+            placeholder="请输入轮播图标题"
+            maxLength={120}
+            error={bannerFormErrors.title}
+            disabled={bannerSaveMutation.isPending}
+            onChange={(event) => updateBannerField('title', event.target.value)}
+          />
+
+          <div className="flex flex-col gap-3">
+            <span className="text-xs font-medium text-foreground">
+              轮播图片<span className="ml-0.5 text-destructive">*</span>
+            </span>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="aspect-[16/9] w-full max-w-sm overflow-hidden rounded-md border border-outline-variant bg-surface-container">
+                {bannerImageUrl ? (
+                  <img
+                    src={bannerImageUrl}
+                    alt="轮播图预览"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-full w-full flex-col items-center justify-center gap-2 text-outline">
+                    <ImageIcon className="h-8 w-8" aria-hidden="true" />
+                    <span className="text-xs">暂无轮播图片</span>
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col gap-3">
+                {bannerUploadMutation.isPending ? (
+                  <span className="numeric-tabular text-xs text-muted-foreground">
+                    上传中{bannerUploadProgress !== null ? ` ${bannerUploadProgress}%` : '…'}
+                  </span>
+                ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={bannerFileInputRef}
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleBannerFileChange}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    loading={bannerUploadMutation.isPending}
+                    leftIcon={<ImagePlus className="h-3.5 w-3.5" />}
+                    onClick={() => bannerFileInputRef.current?.click()}
+                  >
+                    {bannerForm.image_path ? '更换图片' : '上传图片'}
+                  </Button>
+                  {bannerForm.image_path ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:bg-destructive-container"
+                      disabled={bannerUploadMutation.isPending}
+                      leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                      onClick={() => {
+                        updateBannerField('image_path', '');
+                        setBannerPreview('');
+                      }}
+                    >
+                      移除图片
+                    </Button>
+                  ) : null}
+                </div>
+                <p className="text-xs leading-[18px] text-muted-foreground">
+                  支持 JPG / PNG / WebP，单张不超过 10 MB；上传成功后自动回填图片路径。
+                </p>
+                {bannerForm.image_path ? (
+                  <p className="break-all font-mono text-[11px] text-muted-foreground">
+                    {bannerForm.image_path}
+                  </p>
+                ) : null}
+                {bannerFormErrors.image_path ? (
+                  <p className="text-xs text-destructive" role="alert">
+                    {bannerFormErrors.image_path}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Select
+              label="跳转类型"
+              required
+              value={bannerForm.target_type}
+              error={bannerFormErrors.target_type}
+              disabled={bannerSaveMutation.isPending}
+              onChange={(event) => {
+                const nextType = event.target.value as BannerTargetType;
+                updateBannerField('target_type', nextType);
+                if (nextType === 'none') {
+                  updateBannerField('target_id', '');
+                }
+              }}
+            >
+              {BANNER_TARGET_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {BANNER_TARGET_LABELS[type]}
+                </option>
+              ))}
+            </Select>
+            <Input
+              label="目标 ID"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              step={1}
+              required={bannerForm.target_type !== 'none'}
+              value={bannerForm.target_id}
+              disabled={
+                bannerForm.target_type === 'none' || bannerSaveMutation.isPending
+              }
+              placeholder={
+                bannerForm.target_type === 'none' ? '无跳转无需填写' : '请输入目标记录 ID'
+              }
+              hint={
+                bannerForm.target_type === 'none'
+                  ? '选择“无跳转”时无需填写目标 ID'
+                  : `请填写对应${BANNER_TARGET_LABELS[bannerForm.target_type]}记录的主键 ID`
+              }
+              error={bannerFormErrors.target_id}
+              onChange={(event) => updateBannerField('target_id', event.target.value)}
+            />
+          </div>
+
+          <Input
+            label="排序值"
+            type="number"
+            min={0}
+            step={1}
+            value={bannerForm.sort_order}
+            hint="数值越小越靠前；也可在列表中使用上移 / 下移调整全量排序"
+            error={bannerFormErrors.sort_order}
+            disabled={bannerSaveMutation.isPending}
+            onChange={(event) => updateBannerField('sort_order', event.target.value)}
+          />
+        </form>
+      </Modal>
+
+      {/* Banner delete confirm modal */}
+      <Modal
+        open={Boolean(bannerDeleteTarget)}
+        onClose={() => {
+          if (!bannerDeleteMutation.isPending) {
+            setBannerDeleteTarget(null);
+            setBannerDeleteError(null);
+          }
+        }}
+        title="确认删除轮播图"
+        description="删除后该轮播图将不再出现在首页轮播中，排序将重新计算。"
+        size="sm"
+        dismissible={!bannerDeleteMutation.isPending}
+        footer={
+          <>
+            <Button
+              variant="outline"
+              disabled={bannerDeleteMutation.isPending}
+              onClick={() => {
+                setBannerDeleteTarget(null);
+                setBannerDeleteError(null);
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              variant="danger"
+              loading={bannerDeleteMutation.isPending}
+              leftIcon={<Trash2 className="h-4 w-4" />}
+              onClick={() => {
+                if (bannerDeleteTarget) {
+                  bannerDeleteMutation.mutate(bannerDeleteTarget.id);
+                }
+              }}
+            >
+              确认删除
+            </Button>
+          </>
+        }
+      >
+        {bannerDeleteTarget ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive-container px-3 py-2.5 text-xs leading-5 text-on-destructive-container">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>确认删除轮播图「{bannerDeleteTarget.title}」吗？该操作不可撤销。</span>
+            </div>
+            {bannerDeleteError ? (
+              <div
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive-container px-3 py-2.5 text-xs leading-5 text-on-destructive-container"
+              >
+                {bannerDeleteError}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </Modal>
     </div>
   );

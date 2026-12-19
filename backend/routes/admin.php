@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BorrowingController;
+use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\SpecimenCategoryController;
@@ -125,4 +127,54 @@ Route::middleware('auth.admin')->group(function (): void {
         ->whereNumber('id')
         ->whereNumber('imageId')
         ->middleware('perm:specimen.image_manage');
+
+    // Inventory Management (A-INV-01..09)
+    Route::get('/inventory', [InventoryController::class, 'index'])
+        ->middleware('perm:inventory.view');
+    Route::get('/inventory/logs', [InventoryController::class, 'logs'])
+        ->middleware('perm:inventory.view');
+    Route::get('/inventory/anomalies', [InventoryController::class, 'anomalies'])
+        ->middleware('perm:inventory.view');
+    Route::get('/inventory/anomalies/{id}', [InventoryController::class, 'showAnomaly'])
+        ->whereNumber('id')
+        ->middleware('perm:inventory.view');
+    Route::post('/inventory/anomalies/{id}/repair-complete', [InventoryController::class, 'repairAnomaly'])
+        ->whereNumber('id')
+        ->middleware('perm:inventory.anomaly_process');
+    Route::post('/inventory/anomalies/{id}/scrap-writeoff', [InventoryController::class, 'scrapAnomaly'])
+        ->whereNumber('id')
+        ->middleware('perm:inventory.anomaly_process');
+    Route::post('/inventory/inbound', [InventoryController::class, 'inbound'])
+        ->middleware('perm:inventory.inbound');
+    Route::post('/inventory/adjustments', [InventoryController::class, 'adjust'])
+        ->middleware('perm:inventory.adjust');
+    Route::get('/inventory/{specimenId}', [InventoryController::class, 'show'])
+        ->whereNumber('specimenId')
+        ->middleware('perm:inventory.view');
+
+    // Admin Specimen Borrowings (A-BRW-01..08)
+    Route::get('/borrowings', [BorrowingController::class, 'index'])
+        ->middleware('perm:borrowing.view');
+    Route::get('/borrowings/{id}', [BorrowingController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:borrowing.view');
+    Route::get('/borrowings/{id}/attachments/{attachmentId}', [BorrowingController::class, 'attachmentUrl'])
+        ->whereNumber('id')
+        ->whereNumber('attachmentId')
+        ->middleware('perm:borrowing.view');
+    Route::post('/borrowings/{id}/approve', [BorrowingController::class, 'approve'])
+        ->whereNumber('id')
+        ->middleware('perm:borrowing.review');
+    Route::post('/borrowings/{id}/reject', [BorrowingController::class, 'reject'])
+        ->whereNumber('id')
+        ->middleware('perm:borrowing.review');
+    Route::post('/borrowings/{id}/cancel', [BorrowingController::class, 'cancel'])
+        ->whereNumber('id')
+        ->middleware('perm:borrowing.cancel');
+    Route::post('/borrowings/{id}/lend', [BorrowingController::class, 'lend'])
+        ->whereNumber('id')
+        ->middleware('perm:borrowing.lend');
+    Route::post('/borrowings/{id}/returns', [BorrowingController::class, 'acceptReturn'])
+        ->whereNumber('id')
+        ->middleware('perm:borrowing.return');
 });

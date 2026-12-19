@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\BorrowingController as AdminBorrowingController;
 use App\Http\Controllers\User\AuthController;
+use App\Http\Controllers\User\BorrowingController as UserBorrowingController;
 use App\Http\Controllers\User\SpecimenController;
 use App\Http\Controllers\User\UserProfileController;
 use Illuminate\Support\Facades\Route;
@@ -32,7 +34,24 @@ Route::prefix('user')->middleware('auth.mini:required')->group(function (): void
     Route::get('favorites', [SpecimenController::class, 'myFavorites']);
     Route::get('browse-history', [SpecimenController::class, 'browseHistory']);
     Route::delete('browse-history', [SpecimenController::class, 'clearBrowseHistory']);
+    Route::get('borrowings', [UserBorrowingController::class, 'index']);
 });
+
+// User Specimen Borrowings (U-BRW-01..03, U-BRW-05..06)
+Route::prefix('borrowings')->middleware('auth.mini:required')->group(function (): void {
+    Route::post('/', [UserBorrowingController::class, 'store']);
+    Route::get('{id}', [UserBorrowingController::class, 'show'])->whereNumber('id');
+    Route::post('{id}/cancel', [UserBorrowingController::class, 'cancel'])->whereNumber('id');
+    Route::post('{id}/attachments', [UserBorrowingController::class, 'uploadAttachment'])->whereNumber('id');
+    Route::delete('{id}/attachments/{attachmentId}', [UserBorrowingController::class, 'deleteAttachment'])
+        ->whereNumber('id')
+        ->whereNumber('attachmentId');
+});
+
+// Private Signed Borrowing Attachment Download (10-minute temporary signed URL)
+Route::get('private/borrowing-attachments/{attachment}', [AdminBorrowingController::class, 'downloadSignedAttachment'])
+    ->whereNumber('attachment')
+    ->name('api.v1.private.borrowing-attachments.download');
 
 // Specimens Public & Optional-Auth & Favorite Actions (U-SP-01..06)
 Route::get('specimen-categories', [SpecimenController::class, 'categories']);

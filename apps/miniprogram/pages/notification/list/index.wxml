@@ -1,0 +1,102 @@
+<view class="notify-page">
+  <view class="notify-header">
+    <view class="notify-header__content">
+      <view class="notify-header__eyebrow">HERBARIUM · MESSAGE CENTER</view>
+      <view class="notify-header__row">
+        <view class="notify-header__main">
+          <view class="notify-header__title">消息通知</view>
+          <view class="unread-pill {{unreadCount > 0 ? 'unread-pill--active' : ''}}">
+            <view class="unread-pill__dot"></view>
+            <text class="unread-pill__text">{{unreadText}}</text>
+          </view>
+        </view>
+        <view
+          class="mark-all-btn {{unreadCount === 0 || markingAll ? 'mark-all-btn--disabled' : ''}}"
+          hover-class="mark-all-btn--hover"
+          bindtap="onMarkAllRead"
+        >
+          <text>{{markingAll ? '处理中…' : '全部已读'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="notify-body">
+    <view class="state-card" wx:if="{{!loggedIn}}">
+      <view class="state-box">
+        <view class="state-emblem">
+          <text class="state-emblem__glyph">笺</text>
+        </view>
+        <view class="state-title">登录后查看消息通知</view>
+        <view class="state-desc">预约审核、标本借用与活动报名的最新进展都会在这里提醒您</view>
+        <button class="btn-primary state-btn" bindtap="onGoLogin">前往登录</button>
+      </view>
+    </view>
+
+    <view class="state-card" wx:elif="{{loading && !loaded}}">
+      <view class="state-box">
+        <view class="loading-ring"></view>
+        <view class="state-title">正在整理消息</view>
+        <view class="state-desc">请稍候，正在为您取回最新通知…</view>
+      </view>
+    </view>
+
+    <view class="state-card" wx:elif="{{loadError && list.length === 0}}">
+      <view class="state-box">
+        <view class="state-emblem state-emblem--muted">
+          <text class="state-emblem__glyph">笺</text>
+        </view>
+        <view class="state-title">消息加载失败</view>
+        <view class="state-desc">网络可能暂时不稳定，请稍后重新尝试</view>
+        <button class="btn-outline state-btn state-btn--outline" bindtap="onRetry">重新加载</button>
+      </view>
+    </view>
+
+    <view class="state-card" wx:elif="{{loaded && list.length === 0}}">
+      <view class="state-box">
+        <view class="state-emblem">
+          <text class="state-emblem__glyph">笺</text>
+        </view>
+        <view class="state-title">暂无消息通知</view>
+        <view class="state-desc">当您的预约、借用或活动报名有新的进展时，我们会第一时间通知您</view>
+        <button class="btn-outline state-btn state-btn--outline" bindtap="onRetry">刷新看看</button>
+      </view>
+    </view>
+
+    <block wx:else>
+      <view class="notify-list">
+        <view
+          wx:for="{{list}}"
+          wx:key="id"
+          class="notify-card {{item.isRead ? 'notify-card--read' : 'notify-card--unread'}}"
+          hover-class="notify-card--hover"
+          hover-stay-time="80"
+          data-index="{{index}}"
+          bindtap="onItemTap"
+        >
+          <view class="notify-card__head">
+            <view class="notify-card__title-row">
+              <view class="unread-dot {{item.isRead ? 'unread-dot--hidden' : ''}}"></view>
+              <text class="notify-card__title {{item.isRead ? 'notify-card__title--read' : ''}}">{{item.title}}</text>
+            </view>
+            <text class="tag {{item.typeTone}} notify-card__tag">{{item.typeLabel}}</text>
+          </view>
+          <view class="notify-card__content {{item.isRead ? 'notify-card__content--read' : ''}}">{{item.content}}</view>
+          <view class="notify-card__foot">
+            <text class="notify-card__time mono">{{item.timeText}}</text>
+            <text class="notify-card__more" wx:if="{{item.navigable}}">查看详情 ›</text>
+            <text class="notify-card__meta" wx:else>仅作告知</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="list-footer">
+        <view class="list-footer__line"></view>
+        <text class="list-footer__text" wx:if="{{loadingMore}}">正在加载更多…</text>
+        <text class="list-footer__text" wx:elif="{{hasMore}}">上拉加载更多</text>
+        <text class="list-footer__text" wx:else>已经到底了</text>
+        <view class="list-footer__line"></view>
+      </view>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,77 @@
+<view class="login-page">
+  <view class="login-leaf login-leaf--top"></view>
+  <view class="login-leaf login-leaf--bottom"></view>
+
+  <view class="welcome-card">
+    <view class="welcome-card__eyebrow">BOTANICAL HERBARIUM</view>
+
+    <view class="crest">
+      <view class="crest__inner">
+        <view class="crest__ring"></view>
+        <view class="crest__stem"></view>
+        <view class="crest__leaf crest__leaf--left"></view>
+        <view class="crest__leaf crest__leaf--right"></view>
+        <view class="crest__bud"></view>
+      </view>
+    </view>
+
+    <view class="welcome-card__title">校园自然标本馆</view>
+    <view class="welcome-card__en">CAMPUS SPECIMEN MUSEUM</view>
+
+    <view class="welcome-divider">
+      <view class="welcome-divider__line"></view>
+      <view class="welcome-divider__diamond"></view>
+      <view class="welcome-divider__line"></view>
+    </view>
+
+    <view class="welcome-card__subtitle">收藏校园草木与时光的自然档案室</view>
+    <view class="welcome-card__desc">登录后即可预约参观、申请标本借用、报名科普活动，并随时查看属于您的自然档案。</view>
+
+    <view class="feature-row">
+      <view class="feature-chip">
+        <view class="feature-chip__dot"></view>
+        <text>参观预约</text>
+      </view>
+      <view class="feature-chip">
+        <view class="feature-chip__dot"></view>
+        <text>标本借用</text>
+      </view>
+      <view class="feature-chip">
+        <view class="feature-chip__dot"></view>
+        <text>科普活动</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="login-actions">
+    <view class="agreement-row" bindtap="onToggleAgree">
+      <view class="checkbox {{agreed ? 'checkbox--checked' : ''}}">
+        <text class="checkbox__tick" wx:if="{{agreed}}">✓</text>
+      </view>
+      <view class="agreement-text"><text>我已阅读并同意</text><text class="agreement-link" catchtap="onOpenTos">《用户服务协议》</text><text>和</text><text class="agreement-link" catchtap="onOpenPrivacy">《隐私政策》</text></view>
+    </view>
+
+    <button
+      class="btn-primary login-btn"
+      disabled="{{loggingIn}}"
+      hover-class="login-btn--hover"
+      bindtap="onWechatLogin"
+    >
+      <view class="login-btn__inner">
+        <view class="wechat-mark" wx:if="{{!loggingIn}}">
+          <view class="wechat-mark__bubble wechat-mark__bubble--back"></view>
+          <view class="wechat-mark__bubble wechat-mark__bubble--front"></view>
+        </view>
+        <text>{{loggingIn ? '登录中…' : '微信一键登录'}}</text>
+      </view>
+    </button>
+
+    <button class="btn-outline guest-btn" hover-class="guest-btn--hover" bindtap="onSkipLogin">暂不登录，先逛逛</button>
+
+    <view class="action-note">登录即表示您已阅读并同意上述协议，我们仅在提供服务的必要范围内使用您的信息。</view>
+  </view>
+
+  <view class="login-footer">
+    <text>校园自然标本馆 · 自然档案数字化服务</text>
+  </view>
+</view>

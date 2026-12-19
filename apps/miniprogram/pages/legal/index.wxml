@@ -1,0 +1,459 @@
+<view class="legal-page">
+  <view class="legal-header">
+    <view class="legal-header__eyebrow">POLICY ARCHIVE · 制度文件</view>
+    <view class="legal-header__title">协议与政策</view>
+    <view class="legal-header__desc">校园自然标本馆 · 用户须知与个人信息保护</view>
+  </view>
+
+  <view class="tab-bar">
+    <view
+      class="tab-item {{activeTab === 'tos' ? 'tab-item--active' : ''}}"
+      data-tab="tos"
+      hover-class="tab-item--hover"
+      bindtap="onSwitchTab"
+    >
+      <text class="tab-item__no">01</text>
+      <text class="tab-item__label">用户服务协议</text>
+    </view>
+    <view
+      class="tab-item {{activeTab === 'privacy' ? 'tab-item--active' : ''}}"
+      data-tab="privacy"
+      hover-class="tab-item--hover"
+      bindtap="onSwitchTab"
+    >
+      <text class="tab-item__no">02</text>
+      <text class="tab-item__label">隐私政策</text>
+    </view>
+  </view>
+
+  <view class="doc-wrap">
+    <!-- 用户服务协议 -->
+    <view class="doc-card" wx:if="{{activeTab === 'tos'}}">
+      <view class="doc-stripe"></view>
+
+      <view class="doc-head">
+        <view class="doc-head__classify">CSM-LEG-001 · 服务类制度文件</view>
+        <view class="doc-head__title">用户服务协议</view>
+        <view class="doc-head__en">USER SERVICE AGREEMENT</view>
+
+        <view class="doc-meta">
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">文档编号</text>
+            <text class="doc-meta__value mono">CSM-LEG-001</text>
+          </view>
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">版本</text>
+            <text class="doc-meta__value mono">V2.0</text>
+          </view>
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">生效日期</text>
+            <text class="doc-meta__value">2026年9月1日</text>
+          </view>
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">更新日期</text>
+            <text class="doc-meta__value">2026年8月15日</text>
+          </view>
+        </view>
+        <view class="doc-meta-line">适用平台：校园自然标本馆微信小程序 · 运营主体：校园自然标本馆</view>
+      </view>
+
+      <view class="doc-rule">
+        <view class="doc-rule__line"></view>
+        <view class="doc-rule__diamond"></view>
+        <view class="doc-rule__line"></view>
+      </view>
+
+      <view class="doc-preamble">
+        <view class="doc-para">欢迎使用校园自然标本馆微信小程序（以下简称“本小程序”）。本小程序由校园自然标本馆负责建设与运营，面向在校师生及合法来访人员提供参观预约、标本借用、科普活动报名、科普内容阅览与消息通知等服务。</view>
+        <view class="doc-para"><text class="doc-strong">请您在使用本小程序前仔细阅读并充分理解本协议全部条款</text>，特别是与您的权利义务密切相关的条款。您勾选同意、登录或实际使用本小程序服务，即视为您已阅读、理解并同意受本协议约束。如您不同意本协议任何内容，请立即停止使用本小程序。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第一条</text>
+          <text class="doc-section__title">协议主体与适用范围</text>
+        </view>
+        <view class="doc-para">本协议是您与校园自然标本馆（以下简称“本馆”）之间就使用本小程序所订立的协议。</view>
+        <view class="doc-para">本协议内容包括正文及本馆已发布或将来发布的参观须知、标本借用规则、活动报名说明、隐私政策等各项规则。上述规则为本协议不可分割的组成部分，与本协议具有同等法律效力。</view>
+        <view class="doc-para">具体服务规则与本协议不一致的，以具体服务规则为准；具体服务规则未作约定的，适用本协议。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第二条</text>
+          <text class="doc-section__title">账号与微信授权登录</text>
+        </view>
+        <view class="doc-para">1. 本小程序采用微信授权登录方式为您创建账号。您授权登录后，我们将获取您的微信身份标识，并可在您主动授权时获取昵称、头像等公开信息。</view>
+        <view class="doc-para">2. 为完成参观预约、标本借用审核与活动报名，您应根据页面提示如实填写姓名、身份类型（在校学生、教职工或其他校园人员）、学号或工号、院系或单位、手机号码等信息，并保证所填信息真实、准确、完整、有效。</view>
+        <view class="doc-para">3. 您的账号仅限本人使用，不得出借、转让、出租或与他人共用。因您保管不善或主动出借账号造成的损失与责任，由您自行承担。</view>
+        <view class="doc-para">4. 如发现账号存在异常登录或未经授权的使用，请及时联系本馆服务人员处理。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第三条</text>
+          <text class="doc-section__title">服务内容</text>
+        </view>
+        <view class="doc-para">本小程序可能根据场馆运行与教学科普安排，为您提供以下一项或多项服务：</view>
+        <view class="doc-bullet">参观预约：查询开放日期与入馆时段，提交、查看及取消参观预约；</view>
+        <view class="doc-bullet">标本借用：在线提交标本借用申请、上传必要附件、查询审核进度与归还状态；</view>
+        <view class="doc-bullet">科普活动：浏览活动信息、在线报名、查询报名结果及取消报名；</view>
+        <view class="doc-bullet">科普内容：浏览科普文章、公告与标本展品信息，收藏内容并查看浏览历史；</view>
+        <view class="doc-bullet">消息通知：接收预约审核、借用状态、活动报名等业务通知；</view>
+        <view class="doc-bullet">本馆不时推出的其他与自然标本收藏、展示及科普教育相关的服务。</view>
+        <view class="doc-para">本馆有权根据场馆运行、教学科研安排及系统维护需要，对服务内容、开放时间、可预约名额及办理流程进行调整，并以页面公告或消息通知等方式告知。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第四条</text>
+          <text class="doc-section__title">参观预约规则</text>
+        </view>
+        <view class="doc-para">1. 参观预约实行实名制。您应按照页面要求选择开放日期、入馆时段并填写入馆人员信息。预约成功后，请按预约时段到馆，并配合工作人员核验预约信息及有效身份证件。</view>
+        <view class="doc-para">2. 预约名额有限，请您按实际需求预约，<text class="doc-strong">不得使用多个账号或虚假信息占用名额、倒卖预约资格或恶意刷号</text>。</view>
+        <view class="doc-para">3. 如无法按时到馆，请尽量在预约时段开始前通过本小程序取消预约，以便将名额释放给其他参观者。无故爽约或频繁取消的，本馆有权视情况限制您的预约权限。</view>
+        <view class="doc-para">4. 未成年人、校外人员及团队参观应遵守本馆现场管理规定；需要监护人陪同或提前报备的，请按要求办理。因场馆临时闭馆、重要活动或不可抗力导致预约调整的，本馆将通过消息通知或公告方式告知。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第五条</text>
+          <text class="doc-section__title">标本借用规则</text>
+        </view>
+        <view class="doc-para">1. 标本借用服务主要面向教学、科研及校园展陈等合理用途。您应如实填写借用用途、使用期限、保管条件及必要的审批材料，并对提交材料的真实性负责。</view>
+        <view class="doc-para">2. 借用申请经本馆审核通过后，请您按通知的时间、地点办理借出手续。珍贵标本、模式标本或易损标本可能不支持外借，具体以审核结果及现场说明为准。</view>
+        <view class="doc-para">3. 借用期间，您应妥善保管借用的标本，遵守防火、防潮、防虫、防丢失等保管要求，<text class="doc-strong">不得擅自转借、复制、拆解、修剪、染色或改变标本性状，不得用于商业盈利用途</text>。</view>
+        <view class="doc-para">4. 请严格按照约定期限归还标本。逾期未还的，本馆有权暂停您的借用权限并督促归还；造成标本损坏、遗失或价值贬损的，您应承担修复、赔偿等相应责任，并配合本馆做好记录与处理。</view>
+        <view class="doc-para">5. 借还时双方应当场清点核验。如发现标本缺损或与借用清单不符，请及时向工作人员说明并共同确认。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第六条</text>
+          <text class="doc-section__title">科普活动报名与参与</text>
+        </view>
+        <view class="doc-para">1. 科普活动采取线上报名、名额有限、先到先得或审核确认的方式进行，具体以活动页面说明为准。</view>
+        <view class="doc-para">2. 您应按照活动要求填写报名信息。报名成功后请按时参加；如无法参加，请提前取消报名，以便释放名额。</view>
+        <view class="doc-para">3. 活动期间请遵守现场秩序与安全指引，爱护展品、标本和公共设施。因个人原因造成人身损害或财产损失的，由责任人依法承担相应责任。</view>
+        <view class="doc-para">4. 部分活动可能对参与者年龄、年级、专业或身体状况有特定要求，请在报名前确认符合条件；活动内容、时间、地点因故调整的，本馆将及时通知。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第七条</text>
+          <text class="doc-section__title">用户行为规范</text>
+        </view>
+        <view class="doc-para">您在使用本小程序时应遵守国家法律法规、校园管理规定及社会公德，不得实施以下行为：</view>
+        <view class="doc-bullet">发布、传播法律法规禁止或侵害他人合法权益的信息；</view>
+        <view class="doc-bullet">冒用他人身份、伪造证明材料、提交虚假预约或借用申请；</view>
+        <view class="doc-bullet">恶意注册、刷单、抢占名额、干扰正常预约与审核秩序；</view>
+        <view class="doc-bullet">以爬虫、脚本或其他技术手段批量抓取本小程序数据，攻击、侵入或破坏系统安全；</view>
+        <view class="doc-bullet">未经授权复制、下载、传播本小程序中的标本图像、科普文章、标识、界面设计等内容；</view>
+        <view class="doc-bullet">其他违反本协议或影响本小程序正常运行的行为。</view>
+        <view class="doc-para">如您违反上述规范，本馆有权视情节采取警告、取消预约或报名资格、暂停或终止账号功能等措施；涉嫌违法的，将依法移送有关部门处理。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第八条</text>
+          <text class="doc-section__title">知识产权</text>
+        </view>
+        <view class="doc-para">1. 本小程序中的文字、图片、标本影像、科普文章、页面设计、图标、标识、数据库及其编排等知识产权归本馆或相关权利人所有，受法律保护。</view>
+        <view class="doc-para">2. 您通过本小程序提交的预约信息、借用申请、评价反馈等内容，应保证拥有合法权利且不侵犯第三方权益。为提供、审核及存档服务之目的，您授予本馆在必要范围内的使用许可。</view>
+        <view class="doc-para">3. 除教学、科研、个人学习等合理使用外，未经书面许可，任何单位或个人不得以任何方式复制、修改、传播、出版或用于商业用途。引用本小程序内容时应注明来源。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第九条</text>
+          <text class="doc-section__title">个人信息保护</text>
+        </view>
+        <view class="doc-para">1. 本馆重视您的个人信息和隐私保护，具体收集、使用、存储、共享及保护规则详见《隐私政策》。</view>
+        <view class="doc-para">2. 您使用本小程序特定功能时，可能需要授权相应权限或提供必要信息；拒绝提供可能导致相关功能无法使用，但不影响其他功能。</view>
+        <view class="doc-para">3. 本馆将按照合法、正当、必要和诚信原则处理您的个人信息，并采取合理措施保障信息安全。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第十条</text>
+          <text class="doc-section__title">消息通知与送达</text>
+        </view>
+        <view class="doc-para">1. 为向您及时告知预约审核、标本借用、活动报名等事项，本小程序会在页面内展示消息通知，并可能在您授权后通过微信订阅消息等方式向您发送服务提醒。</view>
+        <view class="doc-para">2. 您可以在微信设置或本小程序相关页面管理通知权限。关闭通知可能影响您及时获知审核结果或时间变更，由此产生的不便由您自行承担。</view>
+        <view class="doc-para">3. 本馆通过本小程序页面、消息通知或您预留的联系方式发出的通知，自发出之日起视为送达。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第十一条</text>
+          <text class="doc-section__title">服务变更、中止与终止</text>
+        </view>
+        <view class="doc-para">1. 因系统维护、升级、故障、网络攻击或不可抗力等原因，本小程序服务可能出现暂时中断或延迟，本馆将尽合理努力及时恢复。</view>
+        <view class="doc-para">2. 您可随时停止使用本小程序或申请注销账号。注销后，我们将依法删除或匿名化处理您的个人信息，但法律法规另有规定或为处理争议所必需的除外。</view>
+        <view class="doc-para">3. 如您严重违反本协议、法律法规或校园管理规定，本馆有权中止或终止向您提供全部或部分服务，并保留追究责任的权利。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第十二条</text>
+          <text class="doc-section__title">免责声明与责任限制</text>
+        </view>
+        <view class="doc-para">1. 本小程序中的科普内容、标本信息及活动介绍仅供参考与教育用途，不构成专业鉴定、医疗或其他专业意见；涉及珍稀物种保护的信息请以主管部门发布为准。</view>
+        <view class="doc-para">2. 因不可抗力、基础电信运营商故障、微信平台服务异常、黑客攻击等非本馆过错导致的服务中断或损失，本馆在法律法规允许范围内不承担责任。</view>
+        <view class="doc-para">3. 本馆对因您提供虚假信息、不当操作、保管不善或违反本协议造成的损失不承担责任。法律法规另有强制性规定的，从其规定。</view>
+        <view class="doc-para">4. 本馆将尽力保证服务连续、安全、准确，但不对因第三方链接或外部内容产生的损失承担责任。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第十三条</text>
+          <text class="doc-section__title">协议修改与更新</text>
+        </view>
+        <view class="doc-para">1. 本馆有权根据法律法规变化、校园管理要求及服务调整需要对本协议进行修改，并通过小程序公告、弹窗或消息通知等方式提示您。</view>
+        <view class="doc-para">2. 修改后的协议自公布或载明的生效日期起生效。如您继续使用本小程序服务，视为接受修改后的协议；如您不同意，请停止使用相关服务或申请注销账号。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第十四条</text>
+          <text class="doc-section__title">法律适用与争议解决</text>
+        </view>
+        <view class="doc-para">1. 本协议的订立、效力、解释、履行及争议解决均适用中华人民共和国法律（为本协议之目的，不包括香港特别行政区、澳门特别行政区及台湾地区法律）。</view>
+        <view class="doc-para">2. 因本协议或使用本小程序服务发生争议，双方应首先友好协商解决；协商不成的，任何一方可依法向本馆所在地有管辖权的人民法院提起诉讼。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">第十五条</text>
+          <text class="doc-section__title">联系我们</text>
+        </view>
+        <view class="doc-para">如您对本协议有任何疑问、意见或投诉，可通过以下方式联系本馆：</view>
+        <view class="doc-contact">
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">运营单位</text>
+            <text class="doc-contact__value">校园自然标本馆</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">联系部门</text>
+            <text class="doc-contact__value">综合服务办公室</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">服务邮箱</text>
+            <text class="doc-contact__value mono">museum@campus.edu.cn</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">办公地址</text>
+            <text class="doc-contact__value">校园自然标本馆一层服务台</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">服务时间</text>
+            <text class="doc-contact__value">周二至周日 9:00—17:00（法定节假日及闭馆日除外）</text>
+          </view>
+        </view>
+        <view class="doc-para">本馆将在收到您的反馈后尽快核实处理。</view>
+      </view>
+
+      <view class="doc-end">
+        <view class="doc-end__line"></view>
+        <text class="doc-end__text">（以下无正文）</text>
+        <view class="doc-end__line"></view>
+      </view>
+
+      <view class="doc-sign">
+        <view class="doc-sign__info">
+          <view class="doc-sign__org">校园自然标本馆</view>
+          <view class="doc-sign__date">二〇二六年九月一日</view>
+        </view>
+        <view class="doc-sign__seal">
+          <text>自然</text>
+          <text>档案</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 隐私政策 -->
+    <view class="doc-card" wx:if="{{activeTab === 'privacy'}}">
+      <view class="doc-stripe"></view>
+
+      <view class="doc-head">
+        <view class="doc-head__classify">CSM-LEG-002 · 个人信息保护文件</view>
+        <view class="doc-head__title">隐私政策</view>
+        <view class="doc-head__en">PRIVACY POLICY</view>
+
+        <view class="doc-meta">
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">文档编号</text>
+            <text class="doc-meta__value mono">CSM-LEG-002</text>
+          </view>
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">版本</text>
+            <text class="doc-meta__value mono">V2.0</text>
+          </view>
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">生效日期</text>
+            <text class="doc-meta__value">2026年9月1日</text>
+          </view>
+          <view class="doc-meta__item">
+            <text class="doc-meta__label">更新日期</text>
+            <text class="doc-meta__value">2026年8月15日</text>
+          </view>
+        </view>
+        <view class="doc-meta-line">适用平台：校园自然标本馆微信小程序 · 个人信息保护负责部门：信息与用户服务办公室</view>
+      </view>
+
+      <view class="doc-rule">
+        <view class="doc-rule__line"></view>
+        <view class="doc-rule__diamond"></view>
+        <view class="doc-rule__line"></view>
+      </view>
+
+      <view class="doc-preamble">
+        <view class="doc-para">校园自然标本馆（以下简称“本馆”或“我们”）深知个人信息对您的重要性，并将尽全力保护您的个人信息安全可靠。我们依据《中华人民共和国个人信息保护法》等法律法规，按照合法、正当、必要和诚信原则制定本《隐私政策》，向您说明在您使用校园自然标本馆微信小程序（以下简称“本小程序”）时，我们如何收集、使用、存储、共享和保护您的个人信息，以及您所享有的权利。</view>
+        <view class="doc-para"><text class="doc-strong">请您在使用本小程序前仔细阅读并理解本政策。</text>对于敏感个人信息或需要您单独同意的情形，我们会以显著方式提示。您勾选同意或实际使用相关服务，即表示您同意我们按照本政策处理您的个人信息。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">一</text>
+          <text class="doc-section__title">我们收集的信息</text>
+        </view>
+        <view class="doc-para">1. 账号与身份信息：当您使用微信授权登录时，我们会收集微信提供的身份标识（如 OpenID、UnionID）以及您授权提供的昵称、头像；为完成实名预约、借用审核与活动报名，您还需主动提供姓名、身份类型、学号或工号、院系或单位、手机号码等信息。</view>
+        <view class="doc-para">2. 参观预约信息：您提交预约时选择的日期、时段、入馆人数、同行人员信息，以及预约状态、取消记录等。</view>
+        <view class="doc-para">3. 标本借用信息：借用用途、借用清单、使用期限、申请说明、审批材料附件（如加盖公章的申请表、身份证明材料等，仅在您主动上传时收集）以及审核、借出、归还记录。</view>
+        <view class="doc-para">4. 科普活动信息：活动报名时填写的联系方式、备注信息、报名与签到记录、取消记录等。</view>
+        <view class="doc-para">5. 使用与设备信息：您浏览的标本、文章、公告，收藏与浏览历史、消息已读状态，以及访问时间、页面路径、设备型号、操作系统版本、网络类型、IP 地址等日志信息，用于保障服务安全与优化使用体验。</view>
+        <view class="doc-para">6. 权限调用说明：</view>
+        <view class="doc-bullet"><text class="doc-strong">相册及相机权限：</text>仅在您主动上传借用申请附件或更换头像时调用，用于选择或拍摄图片；</view>
+        <view class="doc-bullet"><text class="doc-strong">微信登录：</text>用于完成账号登录与身份识别；</view>
+        <view class="doc-bullet"><text class="doc-strong">订阅消息及通知权限：</text>仅在您主动授权后，用于向您发送预约、借用、活动等业务提醒。</view>
+        <view class="doc-para">我们不会在您未使用相关功能时擅自开启上述权限，您可在微信及设备设置中随时管理授权。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">二</text>
+          <text class="doc-section__title">我们如何使用您的信息</text>
+        </view>
+        <view class="doc-para">1. 提供核心服务：完成账号登录、参观预约提交与核验、标本借用申请与审核、活动报名与通知、消息推送与记录查询等。</view>
+        <view class="doc-para">2. 保障安全管理：用于身份核验、风险识别、异常登录检测，防范恶意预约、刷号、欺诈等违法违规行为，保障场馆与系统安全。</view>
+        <view class="doc-para">3. 优化服务体验：在去标识化或匿名化处理后，统计分析服务使用情况，改进页面体验、展陈安排与科普活动设计。</view>
+        <view class="doc-para">4. 履行法定义务：根据法律法规、校园管理及主管部门要求，进行必要的记录、审计与配合调查。</view>
+        <view class="doc-para">5. 如我们需要将您的信息用于本政策未载明的其他目的，将事先征得您的同意。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">三</text>
+          <text class="doc-section__title">信息的共享、转让与公开披露</text>
+        </view>
+        <view class="doc-para">1. 我们不会向任何第三方出售您的个人信息，也不会在未经您同意的情况下向无关第三方提供，但以下情形除外：</view>
+        <view class="doc-bullet">为实现微信登录、订阅消息等必要功能，与微信平台按照其规则进行必要的技术交互；</view>
+        <view class="doc-bullet">为完成参观、借用、活动等服务，向本馆内部相关部门及工作人员在最小必要范围内提供；</view>
+        <view class="doc-bullet">根据法律法规、司法或行政机关、学校主管部门的合法要求，依法提供；</view>
+        <view class="doc-bullet">为保护本馆、用户或公众的人身财产安全所必需。</view>
+        <view class="doc-para">2. 我们不会转让您的个人信息，但因合并、分立、解散或运营主体变更涉及个人信息转移的，将告知您接收方信息并要求其继续受本政策约束，否则将重新征得您的同意。</view>
+        <view class="doc-para">3. 我们不会公开披露您的个人信息，除非获得您的单独同意或法律法规另有规定。审核结果、报名名单等涉及多人的信息，我们将以脱敏方式展示。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">四</text>
+          <text class="doc-section__title">信息的存储与期限</text>
+        </view>
+        <view class="doc-para">1. 我们在中华人民共和国境内收集和产生的个人信息将存储在境内服务器，不会向境外传输，法律法规另有规定或经您单独同意的除外。</view>
+        <view class="doc-para">2. 我们仅在实现本政策所述目的所必需的最短期限内保存您的个人信息，法律法规另有规定或为处理争议、配合监管所必需的除外。超出保存期限后，我们将删除或匿名化处理您的个人信息。</view>
+        <view class="doc-para">3. 账号注销后，我们将停止为提供服务处理您的信息，并按法律规定删除或匿名化；因借还记录、财务或审计要求需要留存的，将在法定期限内单独隔离保存并限制处理。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">五</text>
+          <text class="doc-section__title">信息安全保护</text>
+        </view>
+        <view class="doc-para">1. 我们采取符合行业标准的安全措施，包括但不限于 HTTPS 加密传输、访问权限控制、身份认证、操作审计、数据备份与最小授权管理，防止信息泄露、篡改、毁损或丢失。</view>
+        <view class="doc-para">2. 我们会定期开展安全风险评估与员工保密培训，严格限制接触个人信息的人员范围。</view>
+        <view class="doc-para">3. 如不幸发生个人信息安全事件，我们将按法律法规要求及时启动应急预案，采取补救措施，并以消息通知、公告等方式向您告知事件基本情况、可能影响、已采取的措施及您可自主防范的建议，同时按要求向主管部门报告。</view>
+        <view class="doc-para">4. 请您妥善保管账号与设备，避免在公共设备上保存登录状态。互联网环境并非绝对安全，请提高安全防范意识，警惕网络诈骗。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">六</text>
+          <text class="doc-section__title">您的权利</text>
+        </view>
+        <view class="doc-para">根据相关法律法规，您对个人信息享有以下权利：</view>
+        <view class="doc-bullet"><text class="doc-strong">查询与复制：</text>您可在“我的”及相关业务页面查看您的资料、预约、借用、报名与收藏记录，或联系本馆获取副本；</view>
+        <view class="doc-bullet"><text class="doc-strong">更正与补充：</text>如发现您的信息不准确或不完整，可通过个人资料页面修改或联系本馆更正；</view>
+        <view class="doc-bullet"><text class="doc-strong">删除：</text>在法律法规规定的情形下，您可请求删除您的个人信息；</view>
+        <view class="doc-bullet"><text class="doc-strong">撤回同意：</text>您可通过关闭相关权限、取消订阅消息或联系本馆撤回已作出的同意，撤回不影响此前基于同意已进行的处理；</view>
+        <view class="doc-bullet"><text class="doc-strong">注销账号：</text>您可在个人中心申请注销或联系本馆办理，我们将在核验身份后及时处理；</view>
+        <view class="doc-bullet"><text class="doc-strong">解释与投诉：</text>您有权要求我们对个人信息处理规则进行解释，或向本馆服务部门投诉，我们将在收到请求并核验身份后 15 个工作日内予以答复。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">七</text>
+          <text class="doc-section__title">未成年人保护</text>
+        </view>
+        <view class="doc-para">1. 本小程序主要面向在校师生及成年访客。若您为未满十八周岁的未成年人，请在监护人陪同下阅读本政策并使用相关服务。</view>
+        <view class="doc-para">2. 若我们发现在未事先获得可证实的监护人同意的情况下收集了不满十四周岁儿童的个人信息，将尽快删除相关数据。监护人如发现相关情况，可通过本政策公布的方式联系我们。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">八</text>
+          <text class="doc-section__title">本政策的更新</text>
+        </view>
+        <view class="doc-para">1. 我们可能根据法律法规变化、业务调整或安全策略升级对本政策进行修订。</view>
+        <view class="doc-para">2. 未经您明确同意，我们不会削减您按照本政策所享有的权利。对于重大变更，我们将通过弹窗、公告或消息通知等显著方式提示您，并在必要时重新征得您的同意。</view>
+        <view class="doc-para">3. 您可随时在“用户服务协议与隐私政策”页面查阅本政策最新版本及生效日期。</view>
+      </view>
+
+      <view class="doc-section">
+        <view class="doc-section__head">
+          <text class="doc-section__no">九</text>
+          <text class="doc-section__title">联系我们</text>
+        </view>
+        <view class="doc-para">如您对本政策或个人信息保护有任何疑问、意见、投诉，或需要行使上述权利，请通过以下方式联系我们：</view>
+        <view class="doc-contact">
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">负责部门</text>
+            <text class="doc-contact__value">信息与用户服务办公室</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">服务邮箱</text>
+            <text class="doc-contact__value mono">museum@campus.edu.cn</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">办公地址</text>
+            <text class="doc-contact__value">校园自然标本馆一层服务台</text>
+          </view>
+          <view class="doc-contact__row">
+            <text class="doc-contact__label">服务时间</text>
+            <text class="doc-contact__value">周二至周日 9:00—17:00（法定节假日及闭馆日除外）</text>
+          </view>
+        </view>
+        <view class="doc-para">我们将在核验您的身份后尽快处理并答复。如您对我们的答复不满意，或认为我们的个人信息处理行为损害了您的合法权益，您还可以向有关监管部门或网信部门投诉、举报。</view>
+      </view>
+
+      <view class="doc-end">
+        <view class="doc-end__line"></view>
+        <text class="doc-end__text">（以下无正文）</text>
+        <view class="doc-end__line"></view>
+      </view>
+
+      <view class="doc-sign">
+        <view class="doc-sign__info">
+          <view class="doc-sign__org">校园自然标本馆</view>
+          <view class="doc-sign__date">二〇二六年九月一日</view>
+        </view>
+        <view class="doc-sign__seal">
+          <text>自然</text>
+          <text>档案</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="legal-footnote">本文档为校园自然标本馆小程序正式制度文件 · 请仔细阅读并妥善保存</view>
+</view>

@@ -1,0 +1,23 @@
+{
+  "description": "校园自然标本馆微信小程序",
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": ".eslintrc.js" },
+      { "type": "folder", "value": "node_modules" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "useCompilerPlugins": ["typescript"],
+    "compileHotReLoad": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.3.0",
+  "appid": "touristappid",
+  "projectname": "campus-specimen-museum",
+  "miniprogramRoot": "./"
+}

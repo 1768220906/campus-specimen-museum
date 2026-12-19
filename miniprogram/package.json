@@ -1,0 +1,12 @@
+{
+  "name": "campus-specimen-museum-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.0.0",
+    "typescript": "^5.7.0"
+  }
+}

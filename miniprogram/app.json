@@ -1,0 +1,68 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/specimen/list/index",
+    "pages/science/index",
+    "pages/profile/index",
+    "pages/specimen/detail/index",
+    "pages/visit/booking/index",
+    "pages/borrowing/apply/index",
+    "pages/visit/my-reservations/index",
+    "pages/borrowing/list/index",
+    "pages/announcement/list/index",
+    "pages/auth/login/index",
+    "pages/article/detail/index",
+    "pages/activity/detail/index",
+    "pages/profile/edit/index",
+    "pages/collection/index",
+    "pages/article/list/index",
+    "pages/activity/my-registrations/index",
+    "pages/borrowing/detail/index",
+    "pages/visit/reservation-detail/index",
+    "pages/announcement/detail/index",
+    "pages/notification/list/index",
+    "pages/legal/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FBF9F4",
+    "navigationBarTitleText": "校园标本馆",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FBF9F4"
+  },
+  "tabBar": {
+    "color": "#707973",
+    "selectedColor": "#00462D",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/icons/tab-home.png",
+        "selectedIconPath": "assets/icons/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/specimen/list/index",
+        "text": "标本馆",
+        "iconPath": "assets/icons/tab-specimen.png",
+        "selectedIconPath": "assets/icons/tab-specimen-active.png"
+      },
+      {
+        "pagePath": "pages/science/index",
+        "text": "科普活动",
+        "iconPath": "assets/icons/tab-science.png",
+        "selectedIconPath": "assets/icons/tab-science-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/icons/tab-profile.png",
+        "selectedIconPath": "assets/icons/tab-profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

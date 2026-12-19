@@ -1,0 +1,14 @@
+{
+  "desc": "校园标本馆页面索引策略：允许索引公开内容，禁止索引个人与认证页面",
+  "rules": [
+    { "action": "disallow", "page": "pages/auth/*" },
+    { "action": "disallow", "page": "pages/profile/*" },
+    { "action": "disallow", "page": "pages/collection/*" },
+    { "action": "disallow", "page": "pages/notification/*" },
+    { "action": "disallow", "page": "pages/visit/my-reservations/*" },
+    { "action": "disallow", "page": "pages/visit/reservation-detail/*" },
+    { "action": "disallow", "page": "pages/borrowing/*" },
+    { "action": "disallow", "page": "pages/activity/my-registrations/*" },
+    { "action": "allow", "page": "*" }
+  ]
+}

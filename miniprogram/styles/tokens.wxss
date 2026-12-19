@@ -1,0 +1,214 @@
+/* Botanical Herbarium Design System Tokens */
+page {
+  --color-primary: #00462D;
+  --color-primary-light: #1F5E43;
+  --color-primary-soft: #E8F3EC;
+  --color-secondary: #8C5000;
+  --color-secondary-soft: #FFF3E0;
+  --color-bg: #FBF9F4;
+  --color-surface: #FFFFFF;
+  --color-surface-low: #F5F3EE;
+  --color-surface-high: #EAE8E3;
+  --color-text: #1B1C19;
+  --color-text-secondary: #404943;
+  --color-text-muted: #707973;
+  --color-border: #E2E5DF;
+  --color-success: #1B6E47;
+  --color-success-bg: #D3F4E2;
+  --color-warning: #8C5000;
+  --color-warning-bg: #FFDCBF;
+  --color-error: #BA1A1A;
+  --color-error-bg: #FFDAD6;
+  --radius-sm: 12rpx;
+  --radius-md: 20rpx;
+  --radius-lg: 28rpx;
+  --shadow-card: 0 4rpx 20rpx rgba(0, 70, 45, 0.06);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+view, text, image, input, textarea, scroll-view, navigator, button {
+  box-sizing: border-box;
+}
+
+.page-container {
+  min-height: 100vh;
+  padding: 24rpx 28rpx 48rpx;
+  background-color: var(--color-bg);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  border: 1rpx solid rgba(191, 201, 193, 0.35);
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 28rpx 0 18rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 0.5rpx;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border: none;
+  padding: 0 36rpx;
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-primary.disabled,
+.btn-primary[disabled] {
+  background-color: #BFC9C1;
+  color: #FFFFFF;
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 2rpx solid var(--color-primary);
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  height: 76rpx;
+  line-height: 72rpx;
+  text-align: center;
+  padding: 0 32rpx;
+}
+
+.btn-outline::after {
+  border: none;
+}
+
+.btn-danger-outline {
+  background-color: transparent;
+  color: var(--color-error);
+  border: 2rpx solid var(--color-error);
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  height: 72rpx;
+  line-height: 68rpx;
+  text-align: center;
+  padding: 0 28rpx;
+}
+
+.btn-danger-outline::after {
+  border: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.tag-primary {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.tag-warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.tag-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.tag-error {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.tag-muted {
+  background-color: var(--color-surface-high);
+  color: var(--color-text-secondary);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.state-box {
+  padding: 96rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.state-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+}
+
+.state-desc {
+  font-size: 25rpx;
+  color: var(--color-text-muted);
+  margin-bottom: 28rpx;
+}
+
+.load-more {
+  text-align: center;
+  padding: 28rpx 0;
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.divider {
+  height: 1rpx;
+  background-color: var(--color-border);
+  margin: 20rpx 0;
+}
+
+.ellipsis-1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

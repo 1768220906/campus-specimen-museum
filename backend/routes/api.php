@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\User\AuthController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,5 +13,10 @@ use Illuminate\Support\Facades\Route;
 | Admin routes (A-*) are mounted once under /admin without duplicating api middleware.
 |
 */
+
+Route::prefix('auth')->group(function (): void {
+    Route::post('wechat-login', [AuthController::class, 'wechatLogin']);
+    Route::post('logout', [AuthController::class, 'logout'])->middleware('auth.mini:required');
+});
 
 Route::prefix('admin')->group(base_path('routes/admin.php'));

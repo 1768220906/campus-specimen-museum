@@ -1,0 +1,109 @@
+<view class="page-container specimen-list-page">
+  <!-- Search Bar -->
+  <view class="search-wrap">
+    <view class="search-bar">
+      <text class="search-icon">⌕</text>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索标本名称、学名或编号"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="onClearKeyword">×</view>
+      <view class="search-submit" bindtap="onSearchConfirm">搜索</view>
+    </view>
+  </view>
+
+  <!-- Category Tabs -->
+  <scroll-view class="category-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
+    <view class="category-row">
+      <view
+        class="category-tab {{activeCategoryId == 0 ? 'active' : ''}}"
+        bindtap="onCategoryTap"
+        data-id="{{0}}"
+      >全部</view>
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="category-tab {{activeCategoryId == item.id ? 'active' : ''}}"
+        bindtap="onCategoryTap"
+        data-id="{{item.id}}"
+      >{{item.name}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- Filter Row -->
+  <view class="filter-row">
+    <view class="filter-count">
+      <text class="filter-count-num">{{total}}</text>
+      <text> 份馆藏标本</text>
+    </view>
+    <view class="borrow-toggle">
+      <text class="borrow-toggle-label">仅看可借用</text>
+      <switch
+        checked="{{borrowableOnly}}"
+        color="#00462D"
+        bindchange="onBorrowableChange"
+      />
+    </view>
+  </view>
+
+  <view wx:if="{{loading && !list.length}}" class="state-box">
+    <view class="state-title">正在检索馆藏标本</view>
+    <view class="state-desc">请稍候…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">标本列表加载失败</view>
+    <view class="state-desc">网络似乎开小差了，请稍后重试</view>
+    <view class="btn-outline retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <view wx:elif="{{initialized && !loading && !list.length}}" class="state-box">
+    <view class="state-title">未找到匹配的标本</view>
+    <view class="state-desc">试试切换分类、关闭筛选或更换关键词</view>
+    <view class="btn-outline retry-btn" bindtap="onResetFilters">重置筛选条件</view>
+  </view>
+
+  <block wx:else>
+    <view class="specimen-grid">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="specimen-card card"
+        bindtap="onSpecimenTap"
+        data-id="{{item.id}}"
+      >
+        <view class="cover-wrap">
+          <image
+            wx:if="{{item.cover}}"
+            class="specimen-cover"
+            src="{{item.cover}}"
+            mode="aspectFill"
+            lazy-load
+          />
+          <view wx:else class="specimen-cover cover-placeholder">
+            <text class="placeholder-glyph">❦</text>
+          </view>
+          <view class="code-tag mono">{{item.code}}</view>
+        </view>
+        <view class="specimen-body">
+          <view class="specimen-name ellipsis-1">{{item.name}}</view>
+          <view class="specimen-latin ellipsis-1">{{item.scientificName || '—'}}</view>
+          <view class="specimen-foot">
+            <text class="tag {{item.canBorrow ? 'tag-success' : 'tag-muted'}}">{{item.availabilityText}}</text>
+            <text class="specimen-category ellipsis-1">{{item.categoryName}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Pagination Footer -->
+    <view wx:if="{{loadingMore}}" class="load-more">正在加载更多…</view>
+    <view wx:elif="{{!hasMore && list.length}}" class="load-more">已展示全部标本</view>
+    <view wx:elif="{{hasMore && list.length}}" class="load-more">上拉加载更多</view>
+  </block>
+</view>

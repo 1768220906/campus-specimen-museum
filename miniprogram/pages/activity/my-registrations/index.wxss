@@ -1,0 +1,126 @@
+.list-page {
+  min-height: 100vh;
+  padding-bottom: 48rpx;
+  background-color: var(--color-bg);
+}
+
+.tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 16rpx 0 12rpx;
+  background-color: var(--color-bg);
+}
+
+.tabs-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 0 28rpx;
+}
+
+.tab-item {
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  background-color: var(--color-surface);
+  border: 1rpx solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  white-space: nowrap;
+}
+
+.tab-item:last-child {
+  margin-right: 0;
+}
+
+.tab-item.tab-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.card-list {
+  padding: 12rpx 28rpx 0;
+}
+
+.reg-card {
+  margin-bottom: 20rpx;
+}
+
+.activity-cover {
+  display: block;
+  width: 100%;
+  height: 230rpx;
+  background-color: var(--color-surface-low);
+}
+
+.reg-body {
+  padding: 24rpx;
+}
+
+.reg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.activity-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.status-tag {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  margin-top: 2rpx;
+}
+
+.info-line {
+  display: flex;
+  align-items: center;
+  margin-top: 10rpx;
+}
+
+.info-icon {
+  flex-shrink: 0;
+  margin-right: 14rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.info-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 25rpx;
+  color: var(--color-text-secondary);
+}
+
+.reg-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.cancel-btn {
+  display: inline-block;
+  height: 62rpx;
+  line-height: 58rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+}

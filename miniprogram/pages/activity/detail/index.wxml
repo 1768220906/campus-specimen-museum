@@ -1,0 +1,148 @@
+<view class="page-container detail-page">
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-title">加载中...</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">{{error}}</view>
+    <view class="state-desc">请检查网络后重试</view>
+    <button class="btn-primary retry-btn" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:elif="{{activity}}">
+    <view class="cover-wrap">
+      <image
+        wx:if="{{activity.coverUrl}}"
+        class="cover-image"
+        src="{{activity.coverUrl}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="cover-placeholder">
+        <text class="cover-placeholder-text">科普活动</text>
+      </view>
+    </view>
+
+    <view class="card head-card">
+      <view class="head-tags">
+        <text class="tag tag-primary">{{activity.categoryLabel}}</text>
+        <text class="tag tag-{{activity.displayStatusTone}}">{{activity.displayStatus}}</text>
+      </view>
+      <view class="activity-title">{{activity.title}}</view>
+    </view>
+
+    <view class="card meta-card">
+      <view class="meta-row">
+        <text class="meta-label">活动时间</text>
+        <text class="meta-value">{{activity.timeText}}</text>
+      </view>
+      <view class="meta-row">
+        <text class="meta-label">活动地点</text>
+        <text class="meta-value">{{activity.location}}</text>
+      </view>
+      <view class="meta-row" wx:if="{{activity.speaker}}">
+        <text class="meta-label">主讲人</text>
+        <text class="meta-value">{{activity.speaker}}</text>
+      </view>
+      <view class="meta-row quota-row">
+        <text class="meta-label">剩余名额</text>
+        <view class="quota-value">
+          <text class="quota-num">{{activity.remainingQuota}}</text>
+          <text class="quota-unit">人</text>
+          <text class="quota-total" wx:if="{{activity.quota > 0}}">/ 共 {{activity.quota}} 人</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-header">
+      <text class="section-title">活动介绍</text>
+    </view>
+    <view class="card intro-card">
+      <rich-text wx:if="{{activity.intro}}" class="intro-rich" nodes="{{activity.intro}}" />
+      <view wx:else class="empty-text">暂无活动介绍</view>
+    </view>
+
+    <view wx:if="{{activity.notice}}" class="notice-card">
+      <view class="notice-title">活动须知</view>
+      <text class="notice-text">{{activity.notice}}</text>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{activity && !loading && !error}}" class="action-bar">
+  <view wx:if="{{canCancelRegistration}}" class="action-inner">
+    <view class="action-status">
+      <view class="action-tag-row">
+        <text class="tag tag-{{myRegistration.statusTone}}">{{myRegistration.statusLabel}}</text>
+      </view>
+      <text class="action-hint">{{registrationHint}}</text>
+    </view>
+    <button
+      class="btn-danger-outline action-btn"
+      bindtap="onCancelRegistration"
+      loading="{{cancelling}}"
+      disabled="{{cancelling}}"
+    >取消报名</button>
+  </view>
+
+  <view wx:elif="{{myRegistration}}" class="action-inner">
+    <view class="action-status">
+      <view class="action-tag-row">
+        <text class="tag tag-{{myRegistration.statusTone}}">{{myRegistration.statusLabel}}</text>
+      </view>
+      <text class="action-hint">{{registrationHint}}</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{canRegister}}" class="action-inner">
+    <view class="action-quota">
+      <text class="action-quota-label">剩余名额</text>
+      <text class="action-quota-num">{{activity.remainingQuota}} 人</text>
+    </view>
+    <button class="btn-primary action-btn" bindtap="onOpenRegister">立即报名</button>
+  </view>
+
+  <view wx:else class="action-inner action-closed">
+    <text class="action-closed-text">{{closedReason || '暂不可报名'}}</text>
+  </view>
+</view>
+
+<view wx:if="{{showRegisterForm}}" class="sheet-mask" bindtap="onCloseRegister" catchtouchmove="noop">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-head">
+      <text class="sheet-title">填写报名信息</text>
+      <view class="sheet-close" bindtap="onCloseRegister">×</view>
+    </view>
+    <view class="sheet-field">
+      <text class="sheet-label">联系人姓名 <text class="required">*</text></text>
+      <input
+        class="sheet-input"
+        value="{{contactName}}"
+        bindinput="onContactNameInput"
+        placeholder="请输入联系人姓名"
+        placeholder-class="input-placeholder"
+        maxlength="30"
+      />
+    </view>
+    <view class="sheet-field">
+      <text class="sheet-label">联系电话 <text class="required">*</text></text>
+      <input
+        class="sheet-input"
+        type="number"
+        value="{{contactPhone}}"
+        bindinput="onContactPhoneInput"
+        placeholder="请输入11位手机号"
+        placeholder-class="input-placeholder"
+        maxlength="11"
+      />
+    </view>
+    <view class="sheet-actions">
+      <button class="btn-outline sheet-btn" bindtap="onCloseRegister" disabled="{{submitting}}">取消</button>
+      <button
+        class="btn-primary sheet-btn"
+        bindtap="onSubmitRegister"
+        loading="{{submitting}}"
+        disabled="{{submitting}}"
+      >确认报名</button>
+    </view>
+  </view>
+</view>

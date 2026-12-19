@@ -1,0 +1,93 @@
+<view class="page-container {{detail && canCancel ? 'has-action' : ''}}">
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-title">加载中...</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">{{error}}</view>
+    <view class="state-desc">请检查网络后重试</view>
+    <button class="btn-primary retry-btn" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <block wx:elif="{{detail}}">
+    <view class="status-banner banner-{{detail.statusTone}}">
+      <view class="banner-label">{{detail.statusLabel}}</view>
+      <view class="banner-desc">{{detail.statusDesc}}</view>
+    </view>
+
+    <view class="card info-card">
+      <view class="card-head">
+        <text class="card-title">预约信息</text>
+        <text class="mono res-no">{{detail.reservation_no}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">参观日期</text>
+        <text class="info-value strong">{{detail.visit_date}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">参观时段</text>
+        <text class="info-value">{{detail.slotText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">参观人数</text>
+        <text class="info-value">{{detail.party_size}} 人</text>
+      </view>
+      <view class="info-row" wx:if="{{detail.created_at}}">
+        <text class="info-label">提交时间</text>
+        <text class="info-value">{{detail.created_at}}</text>
+      </view>
+    </view>
+
+    <view class="card info-card">
+      <view class="card-title">联系信息</view>
+      <view class="info-row">
+        <text class="info-label">联系人</text>
+        <text class="info-value">{{detail.contact_name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">联系电话</text>
+        <text class="info-value">{{detail.contact_phone}}</text>
+      </view>
+      <view class="info-row" wx:if="{{detail.remark}}">
+        <text class="info-label">备注</text>
+        <text class="info-value pre-wrap">{{detail.remark}}</text>
+      </view>
+    </view>
+
+    <view class="card info-card" wx:if="{{detail.reviewNote}}">
+      <view class="card-title">审核备注</view>
+      <text class="note-text">{{detail.reviewNote}}</text>
+    </view>
+
+    <view class="card info-card" wx:if="{{detail.cancelReason}}">
+      <view class="card-title">取消原因</view>
+      <text class="note-text">{{detail.cancelReason}}</text>
+    </view>
+
+    <view class="card info-card">
+      <view class="card-title">到馆与核验</view>
+      <view class="info-row">
+        <text class="info-label">到馆状态</text>
+        <text class="info-value">{{detail.arrivalStatusText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">核验结果</text>
+        <text class="info-value">{{detail.checkInResultText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">到馆时间</text>
+        <text class="info-value">{{detail.arrivalTimeText}}</text>
+      </view>
+      <view class="readonly-hint">以上信息由馆内工作人员核验后生成，仅供查看</view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{detail && canCancel}}" class="bottom-bar">
+  <button
+    class="btn-danger-outline cancel-btn"
+    bindtap="onCancelTap"
+    loading="{{cancelling}}"
+    disabled="{{cancelling}}"
+  >取消预约</button>
+</view>

@@ -1,0 +1,81 @@
+<view class="page-container collection-page">
+  <block wx:if="{{!loggedIn}}">
+    <view class="state-box card">
+      <view class="empty-glyph">藏</view>
+      <view class="state-title">登录后查看收藏与足迹</view>
+      <view class="state-desc">登录后可同步你收藏的标本、科普文章以及最近浏览记录。</view>
+      <button class="btn-primary login-btn" bindtap="onLoginTap">立即登录</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="tab-bar">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab-item {{activeTab === item.key ? 'tab-item-active' : ''}}"
+        data-tab="{{item.key}}"
+        bindtap="onTabTap"
+      >{{item.label}}</view>
+    </view>
+
+    <view wx:if="{{activeTab === 'history' && items.length > 0}}" class="history-toolbar">
+      <view class="history-tip">最近浏览记录</view>
+      <view
+        class="clear-btn {{clearing ? 'clear-btn-disabled' : ''}}"
+        bindtap="onClearHistoryTap"
+        hover-class="clear-btn-hover"
+      >{{clearing ? '清空中...' : '清空足迹'}}</view>
+    </view>
+
+    <view wx:if="{{loading && items.length === 0}}" class="state-box card">
+      <view class="empty-glyph">{{emptyGlyph}}</view>
+      <view class="state-desc">正在加载...</view>
+    </view>
+
+    <view wx:elif="{{items.length === 0}}" class="state-box card">
+      <view class="empty-glyph">{{emptyGlyph}}</view>
+      <view class="state-title">{{emptyTitle}}</view>
+      <view class="state-desc">{{emptyDesc}}</view>
+      <button wx:if="{{emptyActionUrl}}" class="btn-outline empty-action-btn" bindtap="onEmptyActionTap">{{emptyActionLabel}}</button>
+    </view>
+
+    <view wx:else class="item-list">
+      <view
+        wx:for="{{items}}"
+        wx:key="key"
+        class="item-card card {{item.available ? '' : 'item-unavailable'}}"
+        hover-class="{{item.available ? 'item-hover' : 'none'}}"
+        data-index="{{index}}"
+        bindtap="onItemTap"
+      >
+        <view class="item-cover-wrap">
+          <image wx:if="{{item.coverUrl}}" class="item-cover" src="{{item.coverUrl}}" mode="aspectFill" lazy-load />
+          <view
+            wx:else
+            class="item-cover-fallback {{item.targetType === 'article' ? 'cover-fallback-article' : ''}}"
+          >{{item.typeGlyph}}</view>
+        </view>
+
+        <view class="item-body">
+          <view class="item-top-row">
+            <text class="item-type-tag">{{item.typeLabel}}</text>
+            <text wx:if="{{!item.available}}" class="item-offline-tag">已下架</text>
+          </view>
+          <view class="item-title ellipsis-1">{{item.title}}</view>
+          <view wx:if="{{item.subtitle}}" class="item-subtitle ellipsis-1">{{item.subtitle}}</view>
+          <view class="item-meta-row">
+            <text class="item-time">{{item.timeText}}</text>
+            <view
+              wx:if="{{activeTab !== 'history'}}"
+              class="unfav-btn"
+              data-id="{{item.targetId}}"
+              data-type="{{item.targetType}}"
+              catchtap="onUnfavoriteTap"
+            >取消收藏</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,130 @@
+<view class="page-container science-page">
+  <!-- Hero -->
+  <view class="science-hero">
+    <view class="hero-deco deco-1"></view>
+    <view class="hero-deco deco-2"></view>
+    <view class="science-kicker">SCIENCE EDUCATION</view>
+    <view class="science-title">科普教育</view>
+    <view class="science-subtitle">参与标本制作与科普讲座，阅读精选自然故事</view>
+  </view>
+
+  <!-- Segmented Tabs -->
+  <view class="segment-bar">
+    <view
+      class="segment-item {{activeTab == 'activity' ? 'active' : ''}}"
+      bindtap="onTabChange"
+      data-tab="activity"
+    >科普活动</view>
+    <view
+      class="segment-item {{activeTab == 'article' ? 'active' : ''}}"
+      bindtap="onTabChange"
+      data-tab="article"
+    >精选科普文章</view>
+  </view>
+
+  <view wx:if="{{loading && !initialized}}" class="state-box">
+    <view class="state-title">正在加载科普内容</view>
+    <view class="state-desc">请稍候…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">科普内容加载失败</view>
+    <view class="state-desc">网络似乎开小差了，请稍后重试</view>
+    <view class="btn-outline retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <block wx:if="{{activeTab == 'activity'}}">
+      <view class="section-header">
+        <view class="section-title">科普活动</view>
+        <view wx:if="{{activities.length}}" class="section-count">共 {{activities.length}} 场</view>
+      </view>
+
+      <view wx:if="{{activities.length}}" class="activity-list">
+        <view
+          wx:for="{{activities}}"
+          wx:key="id"
+          class="activity-card card"
+          bindtap="onActivityTap"
+          data-id="{{item.id}}"
+        >
+          <view class="activity-cover-wrap">
+            <image
+              wx:if="{{item.cover}}"
+              class="activity-cover"
+              src="{{item.cover}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view wx:else class="activity-cover activity-cover-fallback">
+              <text class="fallback-glyph">❦</text>
+            </view>
+            <view class="activity-category-pill">{{item.categoryLabel}}</view>
+          </view>
+          <view class="activity-body">
+            <view class="activity-title ellipsis-2">{{item.title}}</view>
+            <view class="activity-meta-row">
+              <text class="meta-label">时间</text>
+              <text class="meta-value ellipsis-1">{{item.timeText}}</text>
+            </view>
+            <view class="activity-meta-row">
+              <text class="meta-label">地点</text>
+              <text class="meta-value ellipsis-1">{{item.location}}</text>
+            </view>
+            <view wx:if="{{item.summary}}" class="activity-summary ellipsis-2">{{item.summary}}</view>
+            <view class="activity-footer">
+              <text wx:if="{{item.quotaText}}" class="quota-text">名额 {{item.quotaText}}</text>
+              <text wx:else class="quota-text"></text>
+              <text class="detail-link">查看详情 ›</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="card empty-card">
+        <view class="empty-title">暂无科普活动</view>
+        <view class="empty-desc">活动正在筹备中，敬请期待</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="section-header">
+        <view class="section-title">精选科普文章</view>
+        <view class="section-more" bindtap="goArticleList">更多文章 ›</view>
+      </view>
+
+      <view wx:if="{{articles.length}}" class="article-grid">
+        <view
+          wx:for="{{articles}}"
+          wx:key="id"
+          class="article-card card"
+          bindtap="onArticleTap"
+          data-id="{{item.id}}"
+        >
+          <image
+            wx:if="{{item.cover}}"
+            class="article-cover"
+            src="{{item.cover}}"
+            mode="aspectFill"
+            lazy-load
+          />
+          <view wx:else class="article-cover article-cover-fallback">
+            <text class="fallback-glyph">❦</text>
+          </view>
+          <view class="article-body">
+            <view class="article-category">{{item.categoryLabel}}</view>
+            <view class="article-title ellipsis-2">{{item.title}}</view>
+            <view wx:if="{{item.summary}}" class="article-summary ellipsis-2">{{item.summary}}</view>
+            <view class="article-meta">
+              <text class="article-date">{{item.date}}</text>
+              <text wx:if="{{item.viewText}}" class="article-views">{{item.viewText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="card empty-card">
+        <view class="empty-title">暂无科普文章</view>
+        <view class="empty-desc">馆内精选文章正在整理中</view>
+      </view>
+    </block>
+  </block>
+</view>

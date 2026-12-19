@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "标本馆",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "backgroundColor": "#FBF9F4",
+  "onReachBottomDistance": 120,
+  "usingComponents": {}
+}

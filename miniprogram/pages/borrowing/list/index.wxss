@@ -1,0 +1,139 @@
+.list-page {
+  min-height: 100vh;
+  padding-bottom: 48rpx;
+  background-color: var(--color-bg);
+}
+
+.tabs-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 16rpx 0 12rpx;
+  background-color: var(--color-bg);
+}
+
+.tabs-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 0 28rpx;
+}
+
+.tab-item {
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  background-color: var(--color-surface);
+  border: 1rpx solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  white-space: nowrap;
+}
+
+.tab-item:last-child {
+  margin-right: 0;
+}
+
+.tab-item.tab-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.card-list {
+  padding: 12rpx 28rpx 0;
+}
+
+.borrow-card {
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.borrowing-no {
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.card-body {
+  display: flex;
+  align-items: center;
+}
+
+.thumb {
+  width: 136rpx;
+  height: 136rpx;
+  margin-right: 20rpx;
+  border-radius: 16rpx;
+  background-color: var(--color-surface-low);
+  flex-shrink: 0;
+}
+
+.thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 22rpx;
+}
+
+.card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.specimen-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4rpx;
+}
+
+.specimen-code {
+  font-size: 22rpx;
+  color: var(--color-text-muted);
+  margin-bottom: 10rpx;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+
+.meta-label {
+  flex-shrink: 0;
+  margin-right: 12rpx;
+  color: var(--color-text-muted);
+}
+
+.meta-value {
+  color: var(--color-text-secondary);
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.cancel-btn {
+  display: inline-block;
+  height: 62rpx;
+  line-height: 58rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+}

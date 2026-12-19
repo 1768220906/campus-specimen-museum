@@ -1,0 +1,82 @@
+<view class="legal-page">
+  <view class="tabs-sticky">
+    <view class="tabs card">
+      <view
+        class="tab {{activeTab === 'tos' ? 'active' : ''}}"
+        data-tab="tos"
+        bindtap="onTabChange"
+      >
+        <text class="tab-text">用户服务协议</text>
+      </view>
+      <view
+        class="tab {{activeTab === 'privacy' ? 'active' : ''}}"
+        data-tab="privacy"
+        bindtap="onTabChange"
+      >
+        <text class="tab-text">隐私政策</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="paper-card">
+    <view class="paper-header">
+      <view class="archive-line">
+        <text class="archive-code">{{docCode}}</text>
+        <text class="archive-badge">{{docBadge}}</text>
+      </view>
+      <text class="paper-title">{{docTitle}}</text>
+      <text class="paper-subtitle">{{docSubtitle}}</text>
+      <view class="paper-meta">
+        <text>生效日期：{{effectiveDate}}</text>
+        <text class="meta-sep">·</text>
+        <text>更新日期：{{updatedDate}}</text>
+      </view>
+      <view class="paper-rule"></view>
+    </view>
+
+    <view class="paper-body">
+      <view class="intro-box">
+        <text class="intro-text" user-select="{{true}}">{{intro}}</text>
+      </view>
+
+      <view class="legal-section" wx:for="{{sections}}" wx:key="key">
+        <view class="section-heading">
+          <text class="section-no">{{item.no}}</text>
+          <text class="section-title-text">{{item.title}}</text>
+        </view>
+
+        <text
+          class="legal-para"
+          wx:for="{{item.paragraphs}}"
+          wx:for-item="para"
+          wx:key="*this"
+          user-select="{{true}}"
+        >{{para}}</text>
+
+        <view class="legal-list" wx:if="{{item.items && item.items.length}}">
+          <view
+            class="legal-list-row"
+            wx:for="{{item.items}}"
+            wx:for-item="li"
+            wx:key="*this"
+          >
+            <text class="list-dot">•</text>
+            <text class="list-text" user-select="{{true}}">{{li}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="paper-foot">
+        <view class="paper-rule"></view>
+        <text class="paper-foot-text" user-select="{{true}}">{{footNote}}</text>
+        <view class="paper-seal">
+          <text class="seal-text">校园自然标本馆</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-foot">
+    <text>校园自然标本馆 · 法律与合规档案</text>
+  </view>
+</view>

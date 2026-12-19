@@ -1,0 +1,173 @@
+<view class="page-container apply-page">
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-title">正在加载标本信息</view>
+    <view class="state-desc">请稍候...</view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-box">
+    <view class="state-title">加载失败</view>
+    <view class="state-desc">{{loadError}}</view>
+    <view class="btn-primary retry-btn" bindtap="onRetryLoad">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="specimen-card card">
+      <image
+        wx:if="{{specimen.cover}}"
+        class="specimen-cover"
+        src="{{specimen.cover}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="specimen-cover specimen-cover-placeholder">标本</view>
+      <view class="specimen-info">
+        <view class="specimen-code mono">{{specimen.code || '暂无编号'}}</view>
+        <view class="specimen-name">{{specimen.name}}</view>
+        <view class="specimen-avail">
+          <text class="avail-label">可借数量</text>
+          <text class="avail-value {{availableQuantity > 0 ? 'avail-ok' : 'avail-none'}}">{{availableQuantity}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{availableQuantity <= 0}}" class="notice-box">
+      该标本当前暂无可借数量，请选择其他标本或稍后再试。
+    </view>
+
+    <view class="form-card card">
+      <view class="form-title">借用信息</view>
+
+      <view class="form-item">
+        <view class="form-label required">借用数量</view>
+        <view class="stepper">
+          <view class="stepper-btn {{quantity <= 1 ? 'stepper-disabled' : ''}}" bindtap="onDecrease">−</view>
+          <view class="stepper-value">{{quantity}}</view>
+          <view class="stepper-btn {{quantity >= availableQuantity ? 'stepper-disabled' : ''}}" bindtap="onIncrease">+</view>
+        </view>
+      </view>
+      <view class="form-hint">最多可借 {{availableQuantity}} 件</view>
+
+      <view class="form-item">
+        <view class="form-label required">借用用途</view>
+        <picker
+          class="picker-wrap"
+          mode="selector"
+          range="{{purposeOptions}}"
+          range-key="label"
+          value="{{purposeIndex}}"
+          bindchange="onPurposeChange"
+        >
+          <view class="picker-value">
+            <text>{{purposeLabel}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item form-item-column">
+        <view class="form-label">用途说明</view>
+        <textarea
+          class="textarea"
+          placeholder="请简要说明具体用途、使用场景等（选填）"
+          placeholder-class="placeholder"
+          value="{{purposeDetail}}"
+          maxlength="500"
+          bindinput="onPurposeDetailInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label required">计划借用日期</view>
+        <picker
+          class="picker-wrap"
+          mode="date"
+          value="{{plannedBorrowDate}}"
+          start="{{today}}"
+          bindchange="onPlannedDateChange"
+        >
+          <view class="picker-value {{plannedBorrowDate ? '' : 'picker-placeholder'}}">
+            <text>{{plannedBorrowDate || '请选择日期'}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label required">预计归还日期</view>
+        <picker
+          class="picker-wrap"
+          mode="date"
+          value="{{expectedReturnDate}}"
+          start="{{plannedBorrowDate || today}}"
+          bindchange="onExpectedDateChange"
+        >
+          <view class="picker-value {{expectedReturnDate ? '' : 'picker-placeholder'}}">
+            <text>{{expectedReturnDate || '请选择日期'}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-card card">
+      <view class="form-title">联系方式</view>
+      <view class="form-item">
+        <view class="form-label required">联系人</view>
+        <input
+          class="input"
+          placeholder="请输入联系人姓名"
+          placeholder-class="placeholder"
+          value="{{contactName}}"
+          maxlength="30"
+          bindinput="onContactNameInput"
+        />
+      </view>
+      <view class="form-item">
+        <view class="form-label required">联系电话</view>
+        <input
+          class="input"
+          type="number"
+          placeholder="请输入 11 位手机号"
+          placeholder-class="placeholder"
+          value="{{contactPhone}}"
+          maxlength="11"
+          bindinput="onContactPhoneInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-card card">
+      <view class="proof-header">
+        <view class="form-title">证明材料 <text class="optional">（选填）</text></view>
+        <view class="proof-count">{{proofImages.length}}/3</view>
+      </view>
+      <view class="proof-desc">可上传用途证明、单位介绍信等图片，最多 3 张</view>
+      <view class="proof-grid">
+        <view class="proof-item" wx:for="{{proofImages}}" wx:key="*this">
+          <image
+            class="proof-img"
+            src="{{item}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            bindtap="onPreviewProof"
+          />
+          <view class="proof-remove" data-index="{{index}}" catchtap="onRemoveProof">×</view>
+        </view>
+        <view wx:if="{{proofImages.length < 3}}" class="proof-add" bindtap="onChooseProof">
+          <text class="proof-add-icon">+</text>
+          <text class="proof-add-text">上传图片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="submit-bar">
+      <button
+        class="btn-primary submit-btn {{(submitting || availableQuantity <= 0) ? 'disabled' : ''}}"
+        disabled="{{submitting || availableQuantity <= 0}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '提交中...' : '提交借用申请'}}
+      </button>
+      <view class="submit-tip">提交后请留意审核结果，审核通过后按预约日期到馆借取</view>
+    </view>
+  </block>
+</view>

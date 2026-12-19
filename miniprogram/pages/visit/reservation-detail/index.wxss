@@ -1,0 +1,164 @@
+@import "../../../styles/tokens.wxss";
+
+.page-container {
+  padding-bottom: 180rpx;
+}
+
+.page-container.has-action {
+  padding-bottom: 220rpx;
+}
+
+.retry-btn {
+  width: 280rpx;
+  margin: 0;
+  padding: 0;
+}
+
+.status-banner {
+  margin-bottom: 24rpx;
+  padding: 36rpx 32rpx;
+  border-radius: var(--radius-lg);
+}
+
+.banner-warning {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.banner-success {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.banner-error {
+  background-color: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.banner-primary {
+  background: linear-gradient(135deg, #00462d 0%, #1f5e43 100%);
+  color: #ffffff;
+  box-shadow: 0 10rpx 28rpx rgba(0, 70, 45, 0.18);
+}
+
+.banner-muted {
+  background-color: var(--color-surface-high);
+  color: var(--color-text-secondary);
+}
+
+.banner-label {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.banner-desc {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.info-card {
+  margin-bottom: 22rpx;
+  padding: 28rpx;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.card-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.res-no {
+  font-size: 23rpx;
+  color: var(--color-text-muted);
+  letter-spacing: 0.5rpx;
+  margin-left: 16rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4rpx;
+}
+
+.info-label {
+  width: 150rpx;
+  flex-shrink: 0;
+  font-size: 25rpx;
+  color: var(--color-text-muted);
+}
+
+.info-value {
+  flex: 1;
+  font-size: 27rpx;
+  line-height: 1.5;
+  color: var(--color-text);
+  word-break: break-all;
+}
+
+.info-value.strong {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.info-value.pre-wrap {
+  white-space: pre-wrap;
+}
+
+.note-text {
+  display: block;
+  margin-top: 14rpx;
+  padding: 18rpx 20rpx;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-low);
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+}
+
+.readonly-hint {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed var(--color-border);
+  font-size: 22rpx;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 20rpx 28rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background-color: rgba(255, 255, 255, 0.96);
+  border-top: 1rpx solid var(--color-border);
+  box-shadow: 0 -6rpx 24rpx rgba(0, 70, 45, 0.06);
+}
+
+.cancel-btn {
+  width: 100%;
+  margin: 0;
+}

@@ -1,0 +1,99 @@
+<view class="page-container profile-page">
+  <block wx:if="{{!isLoggedIn}}">
+    <view class="guest-card">
+      <view class="guest-stamp">
+        <view class="guest-stamp-inner">
+          <text class="guest-stamp-main">访客</text>
+          <text class="guest-stamp-sub">档案</text>
+        </view>
+      </view>
+      <view class="guest-kicker">CAMPUS HERBARIUM · GUEST ARCHIVE</view>
+      <view class="guest-title">欢迎来到校园标本馆</view>
+      <view class="guest-desc">预约参观、借用标本、报名科普活动，留存属于你的校园自然档案。</view>
+      <button class="btn-primary guest-login-btn" bindtap="onLoginTap">立即登录</button>
+      <view class="guest-tags">
+        <text class="guest-tag">预约参观</text>
+        <text class="guest-tag">标本借用</text>
+        <text class="guest-tag">科普活动</text>
+      </view>
+    </view>
+
+    <view class="guest-note card">
+      <view class="guest-note-icon">藏</view>
+      <view class="guest-note-body">
+        <view class="guest-note-title">未登录也可继续浏览</view>
+        <view class="guest-note-desc">馆藏标本与科普文章对所有访客开放，需要办理预约、借用或报名时再登录即可。</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="profile-hero">
+      <view class="hero-top">
+        <view class="avatar-wrap">
+          <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="avatar-fallback">{{initials}}</view>
+        </view>
+        <view class="hero-info">
+          <view class="hero-kicker">HERBARIUM MEMBER</view>
+          <view class="hero-nickname ellipsis-1">{{displayName}}</view>
+          <view class="hero-realname ellipsis-1">{{realName}}</view>
+          <view class="hero-tags">
+            <text class="hero-tag">{{identityLabel}}</text>
+            <text class="hero-phone">{{phoneDisplay}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="hero-footer">
+        <text class="hero-footer-text">校园标本馆 · 个人档案</text>
+        <text class="hero-footer-mark">NO. {{user && user.id ? user.id : '—'}}</text>
+      </view>
+    </view>
+
+    <view class="overview-card card">
+      <view
+        class="overview-item"
+        wx:for="{{stats}}"
+        wx:key="key"
+        data-url="{{item.url}}"
+        bindtap="onStatTap"
+        hover-class="overview-hover"
+      >
+        <view class="overview-value">{{item.value}}</view>
+        <view class="overview-label">{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="section-header">
+      <view class="section-title">我的服务</view>
+      <view wx:if="{{loading}}" class="section-more">同步中...</view>
+    </view>
+
+    <view class="menu-card card">
+      <view
+        class="menu-item"
+        wx:for="{{menus}}"
+        wx:key="key"
+        data-url="{{item.url}}"
+        bindtap="onMenuTap"
+        hover-class="menu-hover"
+      >
+        <view class="menu-icon">{{item.icon}}</view>
+        <view class="menu-body">
+          <view class="menu-label">{{item.label}}</view>
+          <view class="menu-desc ellipsis-1">{{item.desc}}</view>
+        </view>
+        <view wx:if="{{item.key === 'notification' && unreadCount > 0}}" class="menu-badge">{{unreadText}}</view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+
+    <button
+      class="btn-danger-outline logout-btn"
+      bindtap="onLogoutTap"
+      loading="{{loggingOut}}"
+      disabled="{{loggingOut}}"
+    >退出登录</button>
+    <view class="page-footnote">数据仅用于校园标本馆参观、借用与科普服务</view>
+  </block>
+</view>

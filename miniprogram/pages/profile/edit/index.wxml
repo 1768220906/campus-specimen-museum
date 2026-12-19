@@ -1,0 +1,136 @@
+<view class="page-container edit-page">
+  <block wx:if="{{!loggedIn}}">
+    <view class="state-box card">
+      <view class="state-title">登录后编辑个人资料</view>
+      <view class="state-desc">完善身份信息并绑定手机号，便于办理参观预约与标本借用。</view>
+      <button class="btn-primary" bindtap="onLoginTap">去登录</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="archive-banner">
+      <view class="archive-banner-kicker">PERSONAL ARCHIVE</view>
+      <view class="archive-banner-title">完善个人档案</view>
+      <view class="archive-banner-desc">准确的身份信息有助于我们为你提供更合适的参观、借用与科普服务。</view>
+    </view>
+
+    <view class="section-header">
+      <view class="section-title">基本资料</view>
+      <view wx:if="{{loading}}" class="section-more">加载中...</view>
+    </view>
+
+    <view class="card form-card">
+      <view class="form-item">
+        <view class="form-label">昵称</view>
+        <input
+          class="form-input"
+          placeholder="请输入昵称"
+          placeholder-class="form-placeholder"
+          maxlength="30"
+          value="{{nickname}}"
+          bindinput="onNicknameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">真实姓名</view>
+        <input
+          class="form-input"
+          placeholder="请输入真实姓名"
+          placeholder-class="form-placeholder"
+          maxlength="30"
+          value="{{realName}}"
+          bindinput="onRealNameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">身份类型</view>
+        <picker mode="selector" range="{{identityLabels}}" value="{{identityIndex}}" bindchange="onIdentityChange">
+          <view class="form-picker {{identityType ? '' : 'form-picker-placeholder'}}">
+            <text class="form-picker-text">{{identityDisplay}}</text>
+            <text class="form-picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">学号 / 工号</view>
+        <input
+          class="form-input"
+          placeholder="请输入学号或工号"
+          placeholder-class="form-placeholder"
+          maxlength="40"
+          value="{{studentStaffNo}}"
+          bindinput="onStudentStaffNoInput"
+        />
+      </view>
+
+      <view class="form-item form-item-last">
+        <view class="form-label">学院 / 部门</view>
+        <input
+          class="form-input"
+          placeholder="请输入所在学院或部门"
+          placeholder-class="form-placeholder"
+          maxlength="60"
+          value="{{college}}"
+          bindinput="onCollegeInput"
+        />
+      </view>
+    </view>
+
+    <button class="btn-primary save-btn" bindtap="onSaveTap" loading="{{saving}}" disabled="{{saving}}">保存资料</button>
+
+    <view class="section-header">
+      <view class="section-title">手机绑定</view>
+      <text class="tag {{hasPhone ? 'tag-success' : 'tag-muted'}}">{{hasPhone ? '已绑定' : '未绑定'}}</text>
+    </view>
+
+    <view class="card phone-card">
+      <view class="phone-status">
+        <view class="phone-status-label">当前绑定手机号</view>
+        <view class="phone-status-value mono">{{phoneMask}}</view>
+      </view>
+      <view class="divider"></view>
+
+      <view class="form-item">
+        <view class="form-label">新手机号</view>
+        <input
+          class="form-input mono"
+          type="number"
+          placeholder="请输入 11 位手机号"
+          placeholder-class="form-placeholder"
+          maxlength="11"
+          value="{{phone}}"
+          bindinput="onPhoneInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">短信验证码</view>
+        <view class="code-row">
+          <input
+            class="form-input code-input mono"
+            type="number"
+            placeholder="请输入验证码"
+            placeholder-class="form-placeholder"
+            maxlength="6"
+            value="{{code}}"
+            bindinput="onCodeInput"
+          />
+          <button
+            class="btn-outline code-btn"
+            bindtap="onSendCodeTap"
+            disabled="{{countdown > 0 || sendingCode}}"
+          >
+            <block wx:if="{{countdown > 0}}">{{countdown}}s 后重发</block>
+            <block wx:else>获取验证码</block>
+          </button>
+        </view>
+      </view>
+
+      <button class="btn-primary bind-btn" bindtap="onBindPhoneTap" loading="{{binding}}" disabled="{{binding}}">确认绑定</button>
+      <view class="phone-tip">验证码将发送至上方手机号，请确保号码为本人常用号码。</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,75 @@
+<view class="list-page">
+  <view class="tabs-wrap">
+    <scroll-view class="tabs-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="value"
+          class="tab-item {{activeStatus === item.value ? 'tab-active' : ''}}"
+          data-status="{{item.value}}"
+          bindtap="onTabTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{loading && list.length === 0}}" class="state-box">
+    <view class="state-title">正在加载</view>
+    <view class="state-desc">请稍候...</view>
+  </view>
+
+  <view wx:elif="{{hasLoaded && list.length === 0}}" class="state-box">
+    <view class="state-title">暂无借用记录</view>
+    <view class="state-desc">{{activeStatus ? '当前筛选条件下没有记录' : '您还没有发起过标本借用申请'}}</view>
+  </view>
+
+  <view wx:else class="card-list">
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="borrow-card card"
+      data-id="{{item.id}}"
+      bindtap="onCardTap"
+    >
+      <view class="card-head">
+        <view class="borrowing-no mono">{{item.borrowing_no || '—'}}</view>
+        <view class="tag tag-{{item.status_tone}}">{{item.status_label}}</view>
+      </view>
+
+      <view class="card-body">
+        <image
+          wx:if="{{item.cover_url}}"
+          class="thumb"
+          src="{{item.cover_url}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="thumb thumb-placeholder">标本</view>
+        <view class="card-info">
+          <view class="specimen-name ellipsis-1">{{item.specimen_name}}</view>
+          <view class="specimen-code mono ellipsis-1">{{item.specimen_code || '暂无编号'}}</view>
+          <view class="meta-row">
+            <text class="meta-label">借用数量</text>
+            <text class="meta-value">{{item.request_quantity}}</text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-label">借用日期</text>
+            <text class="meta-value">{{item.planned_date_text}} 至 {{item.expected_date_text}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{item.can_cancel}}" class="card-actions">
+        <view
+          class="btn-danger-outline cancel-btn"
+          data-id="{{item.id}}"
+          catchtap="onCancel"
+        >撤回申请</view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="load-more">加载中...</view>
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="load-more">没有更多记录了</view>
+  </view>
+</view>

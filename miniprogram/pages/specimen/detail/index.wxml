@@ -1,0 +1,126 @@
+<view class="detail-page">
+  <view wx:if="{{loading}}" class="state-box detail-state">
+    <view class="state-title">正在查阅标本档案</view>
+    <view class="state-desc">请稍候…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-box detail-state">
+    <view class="state-title">标本信息加载失败</view>
+    <view class="state-desc">标本可能不存在，或网络暂时不可用</view>
+    <view class="btn-outline retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:elif="{{specimen}}">
+    <!-- Image Swiper -->
+    <view class="gallery">
+      <swiper
+        wx:if="{{images.length}}"
+        class="gallery-swiper"
+        circular="{{images.length > 1}}"
+        bindchange="onSwiperChange"
+      >
+        <swiper-item wx:for="{{images}}" wx:key="*this">
+          <image
+            class="gallery-image"
+            src="{{item}}"
+            mode="aspectFill"
+            bindtap="onPreviewImage"
+            data-index="{{index}}"
+          />
+        </swiper-item>
+      </swiper>
+      <view wx:else class="gallery-empty">
+        <text class="gallery-empty-glyph">❦</text>
+        <text class="gallery-empty-text">暂无标本图片</text>
+      </view>
+      <view wx:if="{{images.length}}" class="gallery-counter">{{currentImage + 1}} / {{images.length}}</view>
+      <view wx:if="{{images.length}}" class="gallery-hint">点击图片可放大查看</view>
+    </view>
+
+    <view class="detail-content">
+      <!-- Identity -->
+      <view class="hero card">
+        <view class="hero-tags">
+          <text class="tag tag-primary">{{specimen.categoryName}}</text>
+          <text class="tag {{specimen.canBorrow ? 'tag-success' : 'tag-muted'}}">{{specimen.canBorrow ? '可申请借用' : '暂不可借用'}}</text>
+        </view>
+        <view class="hero-name">{{specimen.name}}</view>
+        <view class="hero-latin">{{specimen.scientificName || '—'}}</view>
+        <view class="hero-code-row">
+          <text class="hero-code-label">馆藏编号</text>
+          <text class="mono hero-code">{{specimen.code}}</text>
+        </view>
+      </view>
+
+      <!-- Inventory Status -->
+      <view class="section-header">
+        <view class="section-title">馆藏状态</view>
+      </view>
+      <view class="card status-card">
+        <view class="status-col">
+          <view class="status-num">{{specimen.availableQuantity}}</view>
+          <view class="status-label">当前可借数量</view>
+        </view>
+        <view class="status-divider"></view>
+        <view class="status-col">
+          <view class="status-num">{{specimen.totalQuantity}}</view>
+          <view class="status-label">馆藏总量</view>
+        </view>
+        <view class="status-divider"></view>
+        <view class="status-col">
+          <view class="status-flag {{specimen.allowBorrow ? 'flag-on' : 'flag-off'}}">{{specimen.allowBorrow ? '允许' : '不允许'}}</view>
+          <view class="status-label">是否可借用</view>
+        </view>
+      </view>
+
+      <!-- Archival Metadata -->
+      <view class="section-header">
+        <view class="section-title">档案信息</view>
+      </view>
+      <view class="card meta-card">
+        <view wx:for="{{metaList}}" wx:key="label" class="meta-item">
+          <view class="meta-label">{{item.label}}</view>
+          <view class="meta-value">{{item.value}}</view>
+        </view>
+      </view>
+
+      <!-- Sections -->
+      <view class="section-header">
+        <view class="section-title">形态特征</view>
+      </view>
+      <view class="card prose-card">
+        <text class="prose-text" user-select>{{specimen.morphology}}</text>
+      </view>
+
+      <view class="section-header">
+        <view class="section-title">科学价值</view>
+      </view>
+      <view class="card prose-card">
+        <text class="prose-text" user-select>{{specimen.scienceValue}}</text>
+      </view>
+
+      <view class="section-header">
+        <view class="section-title">科普介绍</view>
+      </view>
+      <view class="card prose-card">
+        <text class="prose-text" user-select>{{specimen.popularIntro}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- Bottom Action Bar -->
+  <view wx:if="{{specimen && !loading && !error}}" class="action-bar">
+    <view
+      class="favorite-btn {{isFavorited ? 'favorited' : ''}} {{favoriteLoading ? 'busy' : ''}}"
+      bindtap="onToggleFavorite"
+    >
+      <text class="favorite-icon">{{isFavorited ? '♥' : '♡'}}</text>
+      <text class="favorite-text">{{isFavorited ? '已收藏' : '收藏'}}</text>
+    </view>
+    <button
+      class="btn-primary borrow-btn {{!specimen.canBorrow ? 'disabled' : ''}}"
+      disabled="{{!specimen.canBorrow}}"
+      bindtap="onApplyBorrow"
+    >{{specimen.canBorrow ? '申请借用' : '暂不可借用'}}</button>
+  </view>
+</view>

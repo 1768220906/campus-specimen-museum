@@ -1,0 +1,104 @@
+@import "../../../styles/tokens.wxss";
+
+.tabs-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 12rpx;
+}
+
+.tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 2rpx 8rpx;
+}
+
+.tab {
+  flex-shrink: 0;
+  height: 62rpx;
+  line-height: 58rpx;
+  padding: 0 26rpx;
+  margin-right: 14rpx;
+  border-radius: 999rpx;
+  font-size: 25rpx;
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface);
+  border: 2rpx solid var(--color-border);
+}
+
+.tab-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.result-count {
+  font-size: 23rpx;
+  color: var(--color-text-muted);
+  margin: 12rpx 4rpx 16rpx;
+}
+
+.ann-card {
+  padding: 26rpx 28rpx;
+  margin-bottom: 22rpx;
+}
+
+.ann-card-pinned {
+  border-left: 6rpx solid var(--color-secondary);
+}
+
+.ann-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+}
+
+.pin-tag {
+  margin-right: 12rpx;
+}
+
+.ann-title {
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.ann-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+  font-size: 23rpx;
+  color: var(--color-text-muted);
+}
+
+.ann-publisher {
+  max-width: 280rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-dot {
+  margin: 0 10rpx;
+}
+
+.ann-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+
+.ann-views {
+  font-size: 22rpx;
+  color: var(--color-text-muted);
+}
+
+.ann-more {
+  font-size: 23rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+}

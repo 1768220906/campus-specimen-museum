@@ -1,0 +1,168 @@
+<view class="page-container home-page">
+  <!-- Museum Header Banner -->
+  <view class="museum-banner">
+    <view class="museum-banner-deco deco-1"></view>
+    <view class="museum-banner-deco deco-2"></view>
+    <view class="museum-kicker">BOTANICAL HERBARIUM</view>
+    <view class="museum-name">{{museumName}}</view>
+    <view class="museum-subtitle">{{museumSubtitle}}</view>
+  </view>
+
+  <view wx:if="{{loading && !initialized}}" class="state-box">
+    <view class="state-title">正在加载馆藏资讯</view>
+    <view class="state-desc">请稍候…</view>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">内容加载失败</view>
+    <view class="state-desc">网络似乎开小差了，请稍后重试</view>
+    <view class="btn-outline retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <!-- Banners -->
+    <swiper
+      wx:if="{{banners.length}}"
+      class="banner-swiper"
+      indicator-dots="{{banners.length > 1}}"
+      indicator-color="rgba(255, 255, 255, 0.45)"
+      indicator-active-color="#FFFFFF"
+      autoplay="{{banners.length > 1}}"
+      interval="4500"
+      duration="400"
+      circular="{{banners.length > 1}}"
+    >
+      <swiper-item wx:for="{{banners}}" wx:key="id">
+        <view class="banner-item" bindtap="onBannerTap" data-index="{{index}}">
+          <image
+            wx:if="{{item.image}}"
+            class="banner-image"
+            src="{{item.image}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="banner-image banner-placeholder">
+            <text class="banner-placeholder-glyph">❦</text>
+          </view>
+          <view class="banner-mask"></view>
+          <view class="banner-content">
+            <view wx:if="{{item.title}}" class="banner-title ellipsis-1">{{item.title}}</view>
+            <view wx:if="{{item.subtitle}}" class="banner-subtitle ellipsis-1">{{item.subtitle}}</view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- Quick Actions -->
+    <view class="quick-grid card">
+      <view
+        wx:for="{{quickActions}}"
+        wx:key="key"
+        class="quick-item"
+        bindtap="onQuickAction"
+        data-key="{{item.key}}"
+      >
+        <view class="quick-icon">{{item.glyph}}</view>
+        <view class="quick-title">{{item.title}}</view>
+        <view class="quick-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <!-- Announcements -->
+    <view class="section-header">
+      <view class="section-title">公告通知</view>
+      <view class="section-more" bindtap="goAnnouncementList">全部 ›</view>
+    </view>
+    <view class="card announcement-card">
+      <block wx:if="{{announcements.length}}">
+        <view
+          wx:for="{{announcements}}"
+          wx:key="id"
+          class="announcement-row {{index === announcements.length - 1 ? 'last' : ''}}"
+          bindtap="onAnnouncementTap"
+          data-id="{{item.id}}"
+        >
+          <view class="announcement-main">
+            <view class="announcement-line">
+              <text wx:if="{{item.isPinned}}" class="tag tag-primary pinned-tag">置顶</text>
+              <text class="tag tag-muted category-tag">{{item.categoryLabel}}</text>
+              <text class="announcement-title ellipsis-1">{{item.title}}</text>
+            </view>
+          </view>
+          <text class="announcement-date">{{item.date}}</text>
+        </view>
+      </block>
+      <view wx:else class="empty-inline">暂无公告通知</view>
+    </view>
+
+    <!-- Hot Specimens -->
+    <view class="section-header">
+      <view class="section-title">热门标本</view>
+      <view class="section-more" bindtap="goSpecimenList">进入标本馆 ›</view>
+    </view>
+    <view wx:if="{{hotSpecimens.length}}" class="specimen-grid">
+      <view
+        wx:for="{{hotSpecimens}}"
+        wx:key="id"
+        class="specimen-card card"
+        bindtap="onSpecimenTap"
+        data-id="{{item.id}}"
+      >
+        <image
+          wx:if="{{item.cover}}"
+          class="specimen-cover"
+          src="{{item.cover}}"
+          mode="aspectFill"
+          lazy-load
+        />
+        <view wx:else class="specimen-cover cover-placeholder">
+          <text class="placeholder-glyph">❦</text>
+        </view>
+        <view class="specimen-body">
+          <text class="mono specimen-code">{{item.code}}</text>
+          <text class="specimen-name ellipsis-1">{{item.name}}</text>
+          <text class="specimen-latin ellipsis-1">{{item.scientificName || '—'}}</text>
+          <view class="specimen-foot">
+            <text class="tag {{item.canBorrow ? 'tag-success' : 'tag-muted'}}">{{item.availabilityText}}</text>
+            <text class="specimen-category ellipsis-1">{{item.categoryName}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="card empty-card">暂无热门标本</view>
+
+    <!-- Upcoming Activities -->
+    <view class="section-header">
+      <view class="section-title">近期活动</view>
+      <view class="section-more" bindtap="goScience">科普教育 ›</view>
+    </view>
+    <view wx:if="{{activities.length}}" class="activity-list">
+      <view
+        wx:for="{{activities}}"
+        wx:key="id"
+        class="activity-card card"
+        bindtap="onActivityTap"
+        data-id="{{item.id}}"
+      >
+        <image
+          wx:if="{{item.cover}}"
+          class="activity-cover"
+          src="{{item.cover}}"
+          mode="aspectFill"
+          lazy-load
+        />
+        <view wx:else class="activity-cover activity-cover-fallback">
+          <text class="activity-fallback-glyph">❦</text>
+        </view>
+        <view class="activity-info">
+          <view class="activity-tag-row">
+            <text class="tag tag-primary">{{item.categoryLabel}}</text>
+          </view>
+          <view class="activity-title ellipsis-2">{{item.title}}</view>
+          <view class="activity-meta ellipsis-1">时间：{{item.timeText}}</view>
+          <view class="activity-meta ellipsis-1">地点：{{item.location}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="card empty-card">暂无近期活动</view>
+  </block>
+</view>

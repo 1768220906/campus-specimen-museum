@@ -1,0 +1,55 @@
+<view class="page-container">
+  <scroll-view class="tabs-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="tabs">
+      <view
+        wx:for="{{categories}}"
+        wx:key="value"
+        class="tab {{activeCategory === item.value ? 'tab-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onSelectCategory"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-title">正在加载公告通知</view>
+    <view class="state-desc">请稍候，正在获取最新通知…</view>
+  </view>
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">加载失败</view>
+    <view class="state-desc">{{error}}</view>
+    <button class="btn-primary" bindtap="onRetry">重新加载</button>
+  </view>
+  <view wx:elif="{{announcements.length === 0}}" class="state-box">
+    <view class="state-title">暂无公告</view>
+    <view class="state-desc">当前分类下还没有发布公告</view>
+  </view>
+  <view wx:else class="ann-list">
+    <view class="result-count">共 {{total}} 条公告</view>
+    <view
+      wx:for="{{announcements}}"
+      wx:key="id"
+      class="card ann-card {{item.isPinned ? 'ann-card-pinned' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onTapAnnouncement"
+    >
+      <view class="ann-head">
+        <text wx:if="{{item.isPinned}}" class="tag tag-warning pin-tag">置顶</text>
+        <text class="tag tag-primary">{{item.categoryLabel}}</text>
+      </view>
+      <view class="ann-title ellipsis-2">{{item.title}}</view>
+      <view class="ann-meta">
+        <text class="ann-publisher">{{item.publisher}}</text>
+        <text class="meta-dot">·</text>
+        <text class="ann-date">{{item.publishedAt}}</text>
+      </view>
+      <view class="ann-foot">
+        <text class="ann-views">{{item.viewCount}} 次浏览</text>
+        <text class="ann-more">查看详情 ›</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="load-more">正在加载更多…</view>
+    <view wx:elif="{{!hasMore}}" class="load-more">— 已经到底了 —</view>
+  </view>
+</view>

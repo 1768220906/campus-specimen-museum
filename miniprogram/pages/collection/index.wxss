@@ -1,0 +1,237 @@
+@import "../../styles/tokens.wxss";
+
+.collection-page {
+  padding-top: 24rpx;
+}
+
+.login-btn {
+  width: 360rpx;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  padding: 8rpx;
+  margin-bottom: 24rpx;
+  border-radius: 999rpx;
+  background-color: var(--color-surface);
+  border: 1rpx solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.tab-item {
+  flex: 1;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  font-size: 27rpx;
+  color: var(--color-text-secondary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tab-item-active {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(0, 70, 45, 0.22);
+}
+
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+  padding: 0 4rpx;
+}
+
+.history-tip {
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.clear-btn {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(186, 26, 26, 0.45);
+  background-color: rgba(255, 218, 214, 0.35);
+  color: var(--color-error);
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.clear-btn-hover {
+  background-color: var(--color-error-bg);
+}
+
+.clear-btn-disabled {
+  opacity: 0.5;
+}
+
+.empty-glyph {
+  width: 112rpx;
+  height: 112rpx;
+  margin-bottom: 24rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary-soft);
+  border: 2rpx dashed rgba(0, 70, 45, 0.28);
+  color: var(--color-primary);
+  font-size: 44rpx;
+  font-weight: 700;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-action-btn {
+  min-width: 280rpx;
+}
+
+.item-list {
+  padding-bottom: 12rpx;
+}
+
+.item-card {
+  display: flex;
+  align-items: stretch;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.item-hover {
+  background-color: var(--color-surface-low);
+}
+
+.item-cover-wrap {
+  width: 168rpx;
+  height: 168rpx;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-primary-soft);
+}
+
+.item-cover {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.item-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary-soft) 0%, #EFF3E7 100%);
+  color: var(--color-primary);
+  font-size: 48rpx;
+  font-weight: 700;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+}
+
+.cover-fallback-article {
+  background: linear-gradient(135deg, var(--color-secondary-soft) 0%, #F7EEDF 100%);
+  color: var(--color-secondary);
+}
+
+.item-body {
+  flex: 1;
+  min-width: 0;
+  margin-left: 22rpx;
+  padding: 2rpx 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-top-row {
+  display: flex;
+  align-items: center;
+}
+
+.item-type-tag {
+  display: inline-block;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 20rpx;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.item-offline-tag {
+  display: inline-block;
+  margin-left: 10rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  background-color: var(--color-surface-high);
+  color: var(--color-text-secondary);
+  font-size: 20rpx;
+  line-height: 1.5;
+}
+
+.item-title {
+  margin-top: 10rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.item-subtitle {
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.item-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12rpx;
+}
+
+.item-time {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unfav-btn {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(186, 26, 26, 0.4);
+  color: var(--color-error);
+  font-size: 22rpx;
+  line-height: 1.2;
+  background-color: rgba(255, 218, 214, 0.22);
+}
+
+/* 已下架 / 不可用条目：弱化展示且不可点击 */
+.item-unavailable {
+  background-color: var(--color-surface-low);
+  box-shadow: none;
+}
+
+.item-unavailable .item-cover-wrap,
+.item-unavailable .item-title,
+.item-unavailable .item-subtitle,
+.item-unavailable .item-type-tag,
+.item-unavailable .item-time {
+  opacity: 0.55;
+  filter: grayscale(80%);
+}
+
+.item-unavailable .item-title {
+  color: var(--color-text-muted);
+}

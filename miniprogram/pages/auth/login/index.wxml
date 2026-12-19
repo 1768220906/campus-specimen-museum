@@ -1,0 +1,57 @@
+<view class="login-page">
+  <view class="deco deco-top"></view>
+  <view class="deco deco-bottom"></view>
+
+  <view class="login-content">
+    <view class="hero-card card">
+      <view class="crest-badge">
+        <view class="crest-ring"></view>
+        <text class="crest-glyph">植</text>
+      </view>
+      <text class="hero-kicker">CAMPUS NATURAL HERBARIUM</text>
+      <text class="hero-title">校园自然标本馆</text>
+      <text class="hero-subtitle">识草木之名，赏自然之美。登录后可预约参观、借用标本并报名科普活动。</text>
+
+      <view class="hero-divider">
+        <view class="divider-line"></view>
+        <text class="divider-mark">❦</text>
+        <view class="divider-line"></view>
+      </view>
+
+      <view class="feature-row">
+        <view class="feature-chip">参观预约</view>
+        <view class="feature-chip">标本借用</view>
+        <view class="feature-chip">科普活动</view>
+      </view>
+    </view>
+
+    <view class="action-area">
+      <view class="agreement-row" bindtap="onToggleAgree">
+        <view class="checkbox {{agreed ? 'checked' : ''}}">
+          <view class="checkbox-tick" wx:if="{{agreed}}"></view>
+        </view>
+        <view class="agreement-text">
+          <text class="agree-plain">我已阅读并同意</text>
+          <text class="legal-link" catchtap="onOpenLegal" data-tab="tos">《用户服务协议》</text>
+          <text class="agree-plain">和</text>
+          <text class="legal-link" catchtap="onOpenLegal" data-tab="privacy">《隐私政策》</text>
+        </view>
+      </view>
+
+      <button
+        class="btn-primary login-btn"
+        loading="{{loggingIn}}"
+        disabled="{{loggingIn}}"
+        bindtap="onLoginTap"
+      >
+        {{loggingIn ? '登录中...' : '微信一键登录'}}
+      </button>
+
+      <button class="btn-outline skip-btn" disabled="{{loggingIn}}" bindtap="onSkipTap">
+        暂不登录，先逛逛
+      </button>
+
+      <text class="footnote">登录仅用于身份识别与馆内服务，我们将严格保护您的个人信息。</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,43 @@
+<view class="page-container detail-page">
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-title">正在加载科普文章</view>
+    <view class="state-desc">请稍候，正在展开植物档案…</view>
+  </view>
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">加载失败</view>
+    <view class="state-desc">{{error}}</view>
+    <button class="btn-primary" bindtap="onRetry">重新加载</button>
+  </view>
+  <view wx:elif="{{article}}" class="card detail-card">
+    <image
+      wx:if="{{article.cover}}"
+      class="detail-cover"
+      src="{{article.cover}}"
+      mode="aspectFill"
+    />
+    <view class="detail-body">
+      <view wx:if="{{article.categoryName}}" class="tag-row">
+        <text class="tag tag-primary">{{article.categoryName}}</text>
+      </view>
+      <view class="detail-title">{{article.title}}</view>
+      <view class="detail-meta">
+        <text class="meta-item">作者：{{article.author}}</text>
+        <text class="meta-item">发布时间：{{article.publishedAt}}</text>
+        <text class="meta-item">{{article.viewCount}} 次阅读</text>
+        <text wx:if="{{article.favoriteCount > 0}}" class="meta-item">{{article.favoriteCount}} 人收藏</text>
+      </view>
+      <view class="divider"></view>
+      <view wx:if="{{article.content}}" class="detail-content">
+        <rich-text nodes="{{article.content}}" />
+      </view>
+      <view wx:else class="empty-content">暂无正文内容</view>
+      <view class="action-bar">
+        <button
+          class="btn-primary fav-btn {{article.isFavorited ? 'fav-active' : ''}}"
+          loading="{{favoriteLoading}}"
+          bindtap="onToggleFavorite"
+        >{{article.isFavorited ? '已收藏（点击取消）' : '收藏文章'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

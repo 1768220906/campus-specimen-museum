@@ -1,0 +1,147 @@
+<view class="page-container booking-page">
+  <view class="hero-card">
+    <view class="hero-kicker">MUSEUM VISIT</view>
+    <view class="hero-title">参观预约</view>
+    <view class="hero-desc">选择开放日期与时段，填写参观人信息后提交预约申请</view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">参观须知</text>
+    <text class="section-more" wx:if="{{rulesMeta}}">{{rulesMeta}}</text>
+  </view>
+  <view class="card rules-card">
+    <view wx:if="{{rulesLoading}}" class="rules-loading">须知加载中...</view>
+    <block wx:else>
+      <view class="rules-title">{{rulesTitle}}</view>
+      <view class="rule-list" wx:if="{{ruleItems.length}}">
+        <view class="rule-item" wx:for="{{ruleItems}}" wx:key="key">
+          <view class="rule-dot"></view>
+          <view class="rule-body">
+            <text class="rule-item-title" wx:if="{{item.title}}">{{item.title}}</text>
+            <text class="rule-item-content" wx:if="{{item.content}}">{{item.content}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="rules-empty" wx:else>请遵守馆内参观秩序，文明参观。</view>
+      <view class="rule-notice" wx:if="{{rulesNotice}}">{{rulesNotice}}</view>
+      <view class="rule-limit">每位用户单次最多可预约 {{maxPeople}} 人</view>
+    </block>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">选择日期</text>
+    <text class="section-more" wx:if="{{selectedDate}}">{{selectedDate}}</text>
+  </view>
+  <view class="card date-card">
+    <view wx:if="{{datesLoading}}" class="inline-loading">日期加载中...</view>
+    <view wx:elif="{{!dates.length}}" class="inline-empty">暂无可预约日期</view>
+    <scroll-view wx:else class="date-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="date-list">
+        <view
+          wx:for="{{dates}}"
+          wx:key="date"
+          class="date-item {{item.date == selectedDate ? 'active' : ''}} {{item.disabled ? 'disabled' : ''}}"
+          bindtap="onSelectDate"
+          data-date="{{item.date}}"
+        >
+          <text class="date-weekday">{{item.weekday}}</text>
+          <text class="date-day">{{item.monthDay}}</text>
+          <text class="date-status">{{item.disabled ? item.reason : '可预约'}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">选择时段</text>
+    <text class="section-more" wx:if="{{selectedDate}}">剩余名额实时更新</text>
+  </view>
+  <view class="slots-wrap">
+    <view wx:if="{{!selectedDate}}" class="card empty-card">请先选择参观日期</view>
+    <view wx:elif="{{slotsLoading}}" class="card empty-card">时段加载中...</view>
+    <view wx:elif="{{!slots.length}}" class="card empty-card">当日暂无可预约时段</view>
+    <view wx:else class="slot-grid">
+      <view
+        wx:for="{{slots}}"
+        wx:key="id"
+        class="slot-card {{item.id == selectedSlotId ? 'active' : ''}} {{item.disabled ? 'disabled' : ''}}"
+        bindtap="onSelectSlot"
+        data-id="{{item.id}}"
+      >
+        <view class="slot-head">
+          <text class="slot-name">{{item.name}}</text>
+          <view class="slot-radio {{item.id == selectedSlotId ? 'checked' : ''}}"></view>
+        </view>
+        <text class="slot-time" wx:if="{{item.time}}">{{item.time}}</text>
+        <text class="slot-quota">{{item.disabled ? '已约满' : '剩余 ' + item.remaining + ' 个名额'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">填写信息</text>
+  </view>
+  <view class="card form-card">
+    <view class="form-row">
+      <text class="form-label">参观人数</text>
+      <view class="stepper">
+        <view class="stepper-btn {{partySize <= 1 ? 'disabled' : ''}}" bindtap="onDecreaseParty">−</view>
+        <text class="stepper-value">{{partySize}}</text>
+        <view class="stepper-btn {{partySize >= maxPeople ? 'disabled' : ''}}" bindtap="onIncreaseParty">+</view>
+      </view>
+    </view>
+    <view class="form-hint">最多可预约 {{maxPeople}} 人</view>
+    <view class="form-divider"></view>
+    <view class="form-field">
+      <text class="form-label">联系人姓名 <text class="required">*</text></text>
+      <input
+        class="form-input"
+        value="{{contactName}}"
+        bindinput="onContactNameInput"
+        placeholder="请输入联系人姓名"
+        placeholder-class="input-placeholder"
+        maxlength="30"
+      />
+    </view>
+    <view class="form-field">
+      <text class="form-label">联系电话 <text class="required">*</text></text>
+      <input
+        class="form-input"
+        type="number"
+        value="{{contactPhone}}"
+        bindinput="onContactPhoneInput"
+        placeholder="请输入11位手机号"
+        placeholder-class="input-placeholder"
+        maxlength="11"
+      />
+    </view>
+    <view class="form-field">
+      <text class="form-label">备注</text>
+      <textarea
+        class="form-textarea"
+        value="{{remark}}"
+        bindinput="onRemarkInput"
+        placeholder="如有特殊需求可补充说明（选填）"
+        placeholder-class="input-placeholder"
+        maxlength="200"
+        auto-height
+      />
+      <text class="char-count">{{remark.length}}/200</text>
+    </view>
+  </view>
+  <view class="bottom-spacer"></view>
+</view>
+
+<view class="bottom-bar">
+  <view class="bottom-summary">
+    <text class="summary-label">已选</text>
+    <text class="summary-value" wx:if="{{selectedDate && selectedSlotId}}">{{selectedDate}} · {{partySize}}人</text>
+    <text class="summary-value muted" wx:else>请选择日期和时段</text>
+  </view>
+  <button
+    class="btn-primary submit-btn"
+    bindtap="onSubmit"
+    loading="{{submitting}}"
+    disabled="{{submitting}}"
+  >提交预约</button>
+</view>

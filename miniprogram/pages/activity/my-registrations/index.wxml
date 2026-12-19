@@ -1,0 +1,70 @@
+<view class="list-page">
+  <view class="tabs-wrap">
+    <scroll-view class="tabs-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="value"
+          class="tab-item {{activeStatus === item.value ? 'tab-active' : ''}}"
+          data-status="{{item.value}}"
+          bindtap="onTabTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{loading && list.length === 0}}" class="state-box">
+    <view class="state-title">正在加载</view>
+    <view class="state-desc">请稍候...</view>
+  </view>
+
+  <view wx:elif="{{hasLoaded && list.length === 0}}" class="state-box">
+    <view class="state-title">暂无活动报名</view>
+    <view class="state-desc">{{activeStatus ? '当前筛选条件下没有报名记录' : '您还没有报名参加科普活动'}}</view>
+  </view>
+
+  <view wx:else class="card-list">
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="reg-card card"
+      data-activity-id="{{item.activity_id}}"
+      bindtap="onCardTap"
+    >
+      <image
+        wx:if="{{item.activity_cover}}"
+        class="activity-cover"
+        src="{{item.activity_cover}}"
+        mode="aspectFill"
+      />
+      <view class="reg-body">
+        <view class="reg-head">
+          <view class="activity-title ellipsis-2">{{item.activity_title}}</view>
+          <view class="tag tag-{{item.status_tone}} status-tag">{{item.status_label}}</view>
+        </view>
+
+        <view class="info-line">
+          <text class="info-icon">时间</text>
+          <text class="info-text">{{item.activity_time_text}}</text>
+        </view>
+        <view class="info-line">
+          <text class="info-icon">地点</text>
+          <text class="info-text ellipsis-1">{{item.activity_location}}</text>
+        </view>
+
+        <view wx:if="{{item.can_cancel}}" class="reg-actions">
+          <view
+            class="btn-danger-outline cancel-btn"
+            data-id="{{item.id}}"
+            catchtap="onCancel"
+          >取消报名</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="load-more">加载中...</view>
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="load-more">没有更多记录了</view>
+  </view>
+</view>

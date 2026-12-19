@@ -1,0 +1,184 @@
+@import "../../../styles/tokens.wxss";
+
+.edit-page {
+  padding-top: 28rpx;
+}
+
+.archive-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 32rpx 32rpx 30rpx;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, #FFFDF8 0%, #F5EFE2 100%);
+  border: 1rpx solid #E0D3BC;
+  box-shadow: 0 8rpx 24rpx rgba(90, 66, 28, 0.08);
+}
+
+.archive-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 10rpx;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+}
+
+.archive-banner-kicker {
+  font-size: 19rpx;
+  letter-spacing: 3rpx;
+  color: var(--color-secondary);
+  opacity: 0.85;
+}
+
+.archive-banner-title {
+  margin-top: 10rpx;
+  font-size: 38rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+}
+
+.archive-banner-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+}
+
+.form-card {
+  padding: 4rpx 28rpx;
+}
+
+.form-item {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.form-item-last {
+  border-bottom: none;
+}
+
+.form-label {
+  margin-bottom: 12rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.form-input {
+  width: 100%;
+  height: 82rpx;
+  line-height: 82rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-low);
+  border: 1rpx solid var(--color-border);
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+
+.form-placeholder {
+  color: #A2AAA4;
+}
+
+.form-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 82rpx;
+  padding: 0 24rpx;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-low);
+  border: 1rpx solid var(--color-border);
+}
+
+.form-picker-placeholder .form-picker-text {
+  color: #A2AAA4;
+}
+
+.form-picker-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-picker-arrow {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 36rpx;
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+
+.save-btn,
+.bind-btn {
+  width: 100%;
+  margin-top: 28rpx;
+}
+
+.phone-card {
+  padding: 28rpx;
+}
+
+.phone-status {
+  padding: 4rpx 0;
+}
+
+.phone-status-label {
+  font-size: 24rpx;
+  color: var(--color-text-muted);
+}
+
+.phone-status-value {
+  margin-top: 6rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  letter-spacing: 1rpx;
+}
+
+.phone-card .form-item {
+  padding: 20rpx 0 0;
+  border-bottom: none;
+}
+
+.code-row {
+  display: flex;
+  align-items: center;
+}
+
+.code-input {
+  flex: 1;
+  min-width: 0;
+  margin-right: 16rpx;
+}
+
+.code-btn {
+  flex-shrink: 0;
+  width: 228rpx;
+  height: 82rpx;
+  line-height: 78rpx;
+  margin: 0;
+  padding: 0 12rpx;
+  font-size: 24rpx;
+}
+
+.code-btn[disabled] {
+  opacity: 0.62;
+  color: var(--color-text-muted);
+  border-color: var(--color-border);
+  background-color: var(--color-surface-low);
+}
+
+.phone-tip {
+  margin-top: 18rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}

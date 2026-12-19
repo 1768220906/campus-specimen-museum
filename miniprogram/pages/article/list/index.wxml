@@ -1,0 +1,82 @@
+<view class="page-container">
+  <view class="search-bar">
+    <view class="search-box">
+      <view class="search-icon"></view>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索科普文章"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <text wx:if="{{keyword}}" class="search-clear" bindtap="onClearKeyword">×</text>
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="chips">
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="chip {{activeCategoryId === item.id ? 'chip-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectCategory"
+      >{{item.name}}</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-title">正在加载科普文章</view>
+    <view class="state-desc">请稍候，正在整理植物档案…</view>
+  </view>
+  <view wx:elif="{{error}}" class="state-box">
+    <view class="state-title">加载失败</view>
+    <view class="state-desc">{{error}}</view>
+    <button class="btn-primary" bindtap="onRetry">重新加载</button>
+  </view>
+  <view wx:elif="{{articles.length === 0}}" class="state-box">
+    <view class="state-title">暂无相关文章</view>
+    <view class="state-desc">换个关键词或分类再试试吧</view>
+  </view>
+  <view wx:else class="article-list">
+    <view class="result-count">共 {{total}} 篇科普文章</view>
+    <view
+      wx:for="{{articles}}"
+      wx:key="id"
+      class="card article-card"
+      data-id="{{item.id}}"
+      bindtap="onTapArticle"
+    >
+      <image
+        wx:if="{{item.cover}}"
+        class="article-cover"
+        src="{{item.cover}}"
+        mode="aspectFill"
+        lazy-load="{{true}}"
+      />
+      <view wx:else class="article-cover article-cover-placeholder">
+        <view class="placeholder-leaf"></view>
+        <text class="placeholder-text">植物科普</text>
+      </view>
+      <view class="article-body">
+        <view class="article-title ellipsis-2">{{item.title}}</view>
+        <view class="article-summary ellipsis-2">{{item.summary}}</view>
+        <view class="article-meta">
+          <text class="meta-author">{{item.author}}</text>
+          <text class="meta-dot">·</text>
+          <text class="meta-date">{{item.publishedAt}}</text>
+        </view>
+        <view class="article-foot">
+          <text wx:if="{{item.categoryName}}" class="tag tag-primary">{{item.categoryName}}</text>
+          <text class="meta-views">{{item.viewCount}} 阅读</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadingMore}}" class="load-more">正在加载更多…</view>
+    <view wx:elif="{{!hasMore}}" class="load-more">— 已经到底了 —</view>
+  </view>
+</view>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BorrowingController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\SpecimenCategoryController;
 use App\Http\Controllers\Admin\SpecimenController;
 use App\Http\Controllers\Admin\SystemSettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VisitReservationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -177,4 +179,75 @@ Route::middleware('auth.admin')->group(function (): void {
     Route::post('/borrowings/{id}/returns', [BorrowingController::class, 'acceptReturn'])
         ->whereNumber('id')
         ->middleware('perm:borrowing.return');
+
+    // Admin Visit Reservations, Time Slots & Closed Dates (A-VIS-01..13)
+    Route::get('/visit-reservations', [VisitReservationController::class, 'index'])
+        ->middleware('perm:visit_reservation.view');
+    Route::get('/visit-reservations/{id}', [VisitReservationController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_reservation.view');
+    Route::post('/visit-reservations/{id}/approve', [VisitReservationController::class, 'approve'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_reservation.review');
+    Route::post('/visit-reservations/{id}/reject', [VisitReservationController::class, 'reject'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_reservation.review');
+    Route::post('/visit-reservations/{id}/cancel', [VisitReservationController::class, 'cancel'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_reservation.cancel');
+    Route::post('/visit-reservations/{id}/arrival-check', [VisitReservationController::class, 'arrivalCheck'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_reservation.arrival_check');
+
+    Route::get('/visit-time-slots', [VisitReservationController::class, 'timeSlots'])
+        ->middleware('perm:visit_slot.view');
+    Route::post('/visit-time-slots', [VisitReservationController::class, 'storeTimeSlot'])
+        ->middleware('perm:visit_slot.create');
+    Route::patch('/visit-time-slots/{id}', [VisitReservationController::class, 'updateTimeSlot'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_slot.update');
+    Route::patch('/visit-time-slots/{id}/status', [VisitReservationController::class, 'updateTimeSlotStatus'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_slot.status');
+
+    Route::get('/visit-closed-dates', [VisitReservationController::class, 'closedDates'])
+        ->middleware('perm:visit_closed_date.view');
+    Route::post('/visit-closed-dates', [VisitReservationController::class, 'storeClosedDate'])
+        ->middleware('perm:visit_closed_date.create');
+    Route::delete('/visit-closed-dates/{id}', [VisitReservationController::class, 'destroyClosedDate'])
+        ->whereNumber('id')
+        ->middleware('perm:visit_closed_date.delete');
+
+    // Admin Science Activities & Registrations (A-ACT-01..11)
+    Route::get('/activities', [ActivityController::class, 'index'])
+        ->middleware('perm:activity.view');
+    Route::get('/activities/{id}', [ActivityController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.view');
+    Route::post('/activities', [ActivityController::class, 'store'])
+        ->middleware('perm:activity.create');
+    Route::patch('/activities/{id}', [ActivityController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.update');
+    Route::patch('/activities/{id}/status', [ActivityController::class, 'updateStatus'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.status');
+    Route::delete('/activities/{id}', [ActivityController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.delete');
+    Route::get('/activities/{id}/registrations', [ActivityController::class, 'registrations'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.registration_view');
+    Route::post('/activity-registrations/{id}/approve', [ActivityController::class, 'approve'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.review');
+    Route::post('/activity-registrations/{id}/reject', [ActivityController::class, 'reject'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.review');
+    Route::post('/activity-registrations/{id}/cancel', [ActivityController::class, 'cancelRegistration'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.cancel');
+    Route::post('/activity-registrations/{id}/attendance', [ActivityController::class, 'recordAttendance'])
+        ->whereNumber('id')
+        ->middleware('perm:activity.attendance');
 });

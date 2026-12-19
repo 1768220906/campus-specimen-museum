@@ -3,6 +3,9 @@
 use App\Enums\ErrorCode;
 use App\Exceptions\ApiException;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\AuthenticateAdmin;
+use App\Http\Middleware\AuthenticateMiniUser;
+use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\ValidateJsonPayload;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -31,6 +34,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToGroup('api', [
             AssignRequestId::class,
             ValidateJsonPayload::class,
+        ]);
+
+        $middleware->alias([
+            'auth.mini' => AuthenticateMiniUser::class,
+            'auth.admin' => AuthenticateAdmin::class,
+            'perm' => RequirePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

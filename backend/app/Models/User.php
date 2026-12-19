@@ -2,31 +2,83 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory;
+
+    protected $table = 'users';
+
+    protected $fillable = [
+        'openid',
+        'unionid',
+        'avatar_url',
+        'nickname',
+        'real_name',
+        'identity_type',
+        'student_staff_no',
+        'college',
+        'phone',
+        'status',
+        'last_login_at',
+    ];
+
+    protected $hidden = [
+        'openid',
+        'unionid',
+    ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'last_login_at' => 'datetime',
         ];
+    }
+
+    public function specimenFavorites(): HasMany
+    {
+        return $this->hasMany(SpecimenFavorite::class);
+    }
+
+    public function specimenBrowseHistories(): HasMany
+    {
+        return $this->hasMany(SpecimenBrowseHistory::class);
+    }
+
+    public function specimenBorrowings(): HasMany
+    {
+        return $this->hasMany(SpecimenBorrowing::class);
+    }
+
+    public function visitReservations(): HasMany
+    {
+        return $this->hasMany(VisitReservation::class);
+    }
+
+    public function scienceArticleFavorites(): HasMany
+    {
+        return $this->hasMany(ScienceArticleFavorite::class);
+    }
+
+    public function scienceArticleBrowseHistories(): HasMany
+    {
+        return $this->hasMany(ScienceArticleBrowseHistory::class);
+    }
+
+    public function activityRegistrations(): HasMany
+    {
+        return $this->hasMany(ActivityRegistration::class);
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
     }
 }

@@ -2,10 +2,10 @@
 
 ## 第五阶段第三项：Web 管理后台架构设计文档
 
-- 文档日期：2026-12-16
+- 文档日期：2026-12-19（2026-12-16 初版，2026-12-19 开发前最终总审查收口定稿）
 - 文档阶段：第五阶段第三项——Web 管理后台专项架构设计
-- 文档状态：待项目负责人通知独立复审，本文不自行宣布正式定稿
-- 技术基线：React + shadcn/ui（已确认）；配套技术均为“推荐方案，待确认”
+- 文档状态：已通过独立复审与开发前最终总审查收口，正式定稿
+- 技术基线：React 19 + TypeScript 5.x + Vite 6 + Tailwind CSS 4 + shadcn/ui + React Router 7 + TanStack Query 5 + Axios 1.x + React Hook Form 7 + Zod 3 + Lucide React（已于 2026-12-19 开发前总审查冻结）
 - 业务基线：需求文档 V1.1、31 张业务表、第四阶段 158 个 API（后台 107 个）、五类固定后台角色
 - 设计依据：正式需求、第一至第三阶段数据库成果、第四阶段 API 与修订记录、技术栈统一修订报告、第五阶段整体与小程序架构、UI 设计系统、22 个 Web 后台原型
 - 本次范围：Web 管理后台总体架构、技术选型、项目分层、22 个页面与路由、RBAC 前端控制、管理员认证与 Token、API 层、服务端/客户端状态、组件、表单、图片附件、错误与反馈、UI 设计系统、关键流程、可维护性与待确认事项
@@ -538,7 +538,7 @@ flowchart TD
 |---|---|---|---|
 | `/dashboard` | `dashboard.view` | 仪表盘查询 `dashboard.view`；分维度统计 `statistics.view` | 无写操作 |
 | `/specimen-categories` | `specimen_category.view` | 分类列表/详情 `specimen_category.view`；图片上传 `media.upload`（A-MEDIA-01 另需该权限） | `specimen_category.create`、`specimen_category.update`、`specimen_category.delete` |
-| `/specimens`、`/specimens/new`、`/specimens/:id/edit` | `specimen.view` | 标本列表/详情 `specimen.view`；图集管理对应请求另需 `specimen.image_manage`（A-SP-07/08/09），图片上传媒体接口按 `media.upload` | `specimen.create`、`specimen.update`、`specimen.status`、`specimen.delete`、`specimen.image_manage` |
+| `/specimens`、`/specimens/new`、`/specimens/:id/edit` | `specimen.view` | 标本列表/详情 `specimen.view`；图集管理对应请求另需 `specimen.image_manage`（A-SP-07/08/09） | `specimen.create`、`specimen.update`、`specimen.status`、`specimen.delete`、`specimen.image_manage` |
 | `/inventory` | `inventory.view` | 库存列表/详情/流水/异常查询 `inventory.view` | `inventory.inbound`、`inventory.adjust`、`inventory.anomaly_process` |
 | `/reservations`、`/reservations/:id` | `visit_reservation.view`；时段配置/闭馆日期入口分别用 `visit_slot.view`、`visit_closed_date.view` | 预约页签/详情 `visit_reservation.view`；配置入口区域分别用 `visit_slot.view`、`visit_closed_date.view` | `visit_reservation.review`、`visit_reservation.cancel`、`visit_reservation.arrival_check`；时段/闭馆各自权限 |
 | `/borrowings`、`/borrowings/:id` | `borrowing.view` | 列表/详情/附件查看 `borrowing.view`（A-BRW-03） | `borrowing.review`、`borrowing.cancel`、`borrowing.lend`、`borrowing.return`；私有附件查看同样要求 `borrowing.view`（A-BRW-03 无单独新权限码） |
@@ -603,14 +603,14 @@ sequenceDiagram
     end
 ```
 
-- 首次登录返回 `must_change_password=true` 时，界面提示先改密并保留修改本人密码入口（`A-AUTH-04` 为当前 admin 修改本人的唯一接口）；是否在改密前强制限制其他后台路由需要产品/后端最终确认（见第 20 章）；本架构不编造后端拒绝其他接口的逻辑。
+- 首次登录返回 `must_change_password=true` 时，**前端路由守卫强拦截其他后台路由**，仅允许停留在强制改密弹窗/页面调用 `A-AUTH-04` 修改本人密码或调用 `A-AUTH-02` 退出登录；改密成功后刷新 `/auth/me` 状态并放行后台页面（已于 2026-12-19 收口定稿）。
 - 登录错误统一展示服务端文案“账号或密码错误”，不实现“忘记密码”入口；由超级管理员通过 `A-RBAC-06` 重置他人初始密码并要求首次改密。
-- 登录流程图中“保存 admin Token”采用**按最终确认的会话存储策略保存 Token（具体方式待确认）**；不在此流程固定为内存、sessionStorage 或 localStorage，也不引入 Refresh Token。
+- 登录流程图中“保存 admin Token”按 9.2 节定稿策略执行：**勾选“保持登录状态”时存 `localStorage`，未勾选时存 `sessionStorage`**，不引入 Refresh Token。
 
 ### 9.2 Token 保存策略
 
 - Token 来源：登录响应 `token` 与 `token_type`，使用 `Authorization: Bearer <token>`；`expires_at` 仅作提示信息显示，不作为前端自行判定有效性的唯一依据；服务端返回 40101 才确认失效。
-- Token 存储策略尚未确认（具体方式待确认）：不自行选定某一种存储作为定稿。纯内存存储 **无法在页面刷新后自行恢复**；`sessionStorage` 可在当前标签页刷新后保留，但属于 JavaScript 可读取的存储，**并非防 XSS 的安全存储**；`localStorage` 可跨浏览器重启保留，同样属于 JavaScript 可读取的存储。具体是否持久化、存储位置、“保持登录状态”的实际语义和会话恢复方案，均列为待项目负责人确认事项（见 Q-03）。
+- Token 存储策略（2026-12-19 开发前总审查定稿）：与登录页 `web_7`「保持登录状态」复选框语义对齐——**勾选时持久化至 `localStorage`，未勾选时仅存当前标签页 `sessionStorage`**；页面初始化或刷新后必须通过 `A-AUTH-03` 向服务端核验会话有效性，登出或收到 `40101`/`40102` 时同步清空两处存储与 Query 缓存。同时须严格配合 CSP 与受限安全 HTML 渲染防止 XSS 读取。
 - 当前 API 未定义 Refresh Token（也未定义 HttpOnly Cookie/CSRF 登录机制）；不得设计或假设存在 Refresh Token 自动刷新、自动重试换 Token，不得自行假设后端提供相应支持。
 - 不允许把数据库密码、普通用户 Token、Refresh Token 或凭据写入持久化存储；不把 Token 放 URL、Query、页面可见文本、控制台日志、错误详情或 `data-*`。Token 在浏览器可被 JavaScript 读取的存储方式不宣称为 XSS 防护措施。
 - 本地只保存最小当前管理员 `admin` 摘要与 `roles/permissions` 缓存；展示敏感字段时遵循接口掩码，不自行请求全量敏感信息。
@@ -1395,18 +1395,18 @@ flowchart TD
 
 | 编号 | 待确认事项 | 当前状态与建议 | 影响 |
 |---|---|---|---|
-| Q-01 | React 及配套技术（TypeScript、Vite、Tailwind CSS、React Router、TanStack Query、Axios、React Hook Form、Zod、Lucide React）是否正式采用 | **均推荐但未确认**；除 React + shadcn/ui 外不得宣布定稿；建议整套采用便于类型/查询/表单一致 | 影响初始化依赖/工程配置；架构边界保持不变 |
-| Q-02 | 是否采用 TypeScript 及相关版本/tsconfig | 推荐；版本与临时版本确认 | JS/TS 迁移与 API 类型维护 |
-| Q-03 | “保持登录状态”实际语义与 Token 存储方式 | 原型 `web_7` 有复选；纯内存刷新会丢 Token，`sessionStorage` 可在当前标签刷新后保留但易受 XSS 读取，`localStorage` 可跨浏览器重启保留但同样可被 JavaScript 读取；三者均**待项目负责人/安全确认，未择定**。当前 API 未定义 Refresh Token，不得假设 Refresh/Cookie 机制 | 页面刷新/重启恢复、会话生命周期、退出清理、XSS 防护取舍 |
-| Q-04 | `must_change_password=true` 的首次登录强约束 | API 返回该字段并有改密接口；是否后端阻断其他 API/前端是否强制跳改密需确认；不自行编造后端机制 | 首次登录路由和操作限制 |
-| Q-05 | 操作日志/通知查询在后台是否有独立原型入口 | 需求和 API 有查询/统计接口；22 个 Web 原型无独立通知查询页，日志在 `web_6`；建议按现有原型页签复用或确认未来入口，**本轮不新增页面** | 通知管理层级/入口、角色默认职责 |
-| Q-06 | 仪表盘/统计图表的具体展示库或原生实现 | 原型为 SVG/静态样例；不新增未确认图表依赖；确认数据查询/分组后选单一轻量方案 | 依赖体积、图表交互、可访问性 |
-| Q-07 | `content` 正文格式（纯文本/Markdown/HTML）与对应安全渲染/编辑器 | 原始 API/需求未定义格式；需确认并在不改变 API 的前提下采用安全编辑器/展示；禁止未经清洗 HTML | 文章/公告表单、预览/安全/XSS |
-| Q-08 | 公共图片最终存储 URL 返回方式与媒体上传失败清理 | API 返回 `image_path`/`image_url`，具体对象存储与保留清理后端未定；前端按 API 字段，不自行拼域名/不新增接口 | 预览、失效图、孤儿文件处理 |
-| Q-09 | 字体授权与加载、图标库是否采用 Lucide/本地字体 | 系统字体回退可用；自托管/授权需确认，不建议生产直接用 Google/Material CDN | 设计一致性、网络可用性/包体 |
+| Q-01 | React 及配套技术（TypeScript、Vite、Tailwind CSS、React Router、TanStack Query、Axios、React Hook Form、Zod、Lucide React）是否正式采用 | **已于 2026-12-19 冻结采用**：整套采用推荐组合（React 19 + TS 5.x + Vite 6 + Tailwind CSS 4 + shadcn/ui + React Router 7 + TanStack Query 5 + Axios 1.x + React Hook Form 7 + Zod 3 + Lucide React） | 工程初始化依赖与目录规范已锁定 |
+| Q-02 | 是否采用 TypeScript 及相关版本/tsconfig | **已冻结采用 TypeScript 5.x（strict 模式）** | 统一 API 类型与表单 Schema |
+| Q-03 | “保持登录状态”实际语义与 Token 存储方式 | **已定稿**：勾选“保持登录状态”存 `localStorage`，未勾选存 `sessionStorage`；启动/刷新均以 `A-AUTH-03` 为准，登出/401 清空两处存储；无 Refresh Token，配合 XSS 白名单清洗与 CSP 防护 | 认证与请求层可直接按此实现 |
+| Q-04 | `must_change_password=true` 的首次登录强约束 | **已定稿**：前端路由守卫强拦截其他后台路由，仅允许改密（`A-AUTH-04`）与退出（`A-AUTH-02`） | 首次登录路由与操作边界明确 |
+| Q-05 | 操作日志/通知查询在后台是否有独立原型入口 | **已定稿**：日志沿用 `web_6` 页签；22 个 Web 原型无独立通知页，本期前端不新增独立通知查询页（预留扩展位，后台 `A-NOT-01~03` 保持接口就绪） | 避免超出 22 页原型范围 |
+| Q-06 | 仪表盘/统计图表的具体展示库或原生实现 | **已定稿**：优先使用轻量原生 SVG 或单一图表库（Recharts），严格绑定 `A-STAT-01/02` 真实字段 | 依赖体积可控、无假数据 |
+| Q-07 | `content` 正文格式（纯文本/Markdown/HTML）与对应安全渲染/编辑器 | **已定稿（三端统一）**：采用**受限安全 HTML**——Web 端提供基础排版编辑器，Laravel 后端入库前执行严格白名单清洗（防 XSS），小程序端使用 `<rich-text>` 渲染 | 文章/公告/活动正文三端契约闭环 |
+| Q-08 | 公共图片最终存储 URL 返回方式与媒体上传失败清理 | **开发期已定稿**：后端开发期采用本地 `public` 盘返回 `image_url`，生产可平滑切换对象存储；前端始终按 API 返回字段渲染，不自行拼域名 | 预览、失效图、孤儿文件处理 |
+| Q-09 | 字体授权与加载、图标库是否采用 Lucide/本地字体 | **已定稿**：图标库统一采用 `Lucide React`；字体采用系统无衬线/等宽回退栈（禁外链 Google/Material CDN），按需可自托管开源子集 | 设计一致性、网络可用性/包体 |
 | Q-10 | 管理员账号显示的掩码/联系字段、重置密码初始密码安全告知方式 | 接口返回掩码字段；重置成功只返回状态/token 数，原型成功文案不应明文显示密码 | 安全展示/管理员交接流程 |
-| Q-11 | 隐藏/未落地原型能力的处理（导出、预览效果、新增/删除角色等） | 与正式 API 冲突，以 API/需求为准，确认标注为“原型演示项，不实现”；见 20.3 | 不可伪造 API 或强行造功能 |
-| Q-12 | 开发/体验/正式环境 API 地址、跨域/CSP、静态部署路径 | 仅需配置前端环境变量，实际值待部署/联调确认；不在本次部署架构展开 | 联调/构建配置/安全策略 |
+| Q-11 | 隐藏/未落地原型能力的处理（导出、预览效果、新增/删除角色等） | **已拍板裁决**：以正式 API 基线为准，本期隐藏新增/删除角色弹窗、导出按钮、文章预览与结构化关联标本卡片（见 20.3 `D-01 ~ D-03`） | 消除需求/原型与 API 验收争议 |
+| Q-12 | 开发/体验/正式环境 API 地址、跨域/CSP、静态部署路径 | 开发期通过 `.env` 配置 `VITE_API_BASE_URL`（本地联调走 Vite 代理或 Laravel CORS 白名单）；生产 CloudBase 部署参数延后至部署阶段 | 联调/构建配置/安全策略 |
 
 ### 20.2 前端架构风险与缓解
 
@@ -1425,11 +1425,11 @@ flowchart TD
 
 | 编号 | 位置 | 原型/现有资料表现 | 正式基线及 Web 架构处理 |
 |---|---|---|---|
-| D-01 | `web_14` “新增/编辑系统角色”“删除角色”“保存角色”；`web_6` 角色管理相关 | 原型显示“新增系统角色”、删除角色弹窗及“新增/编辑”动作等，像可自定义角色 | 需求/API 固定五类角色，`A-RBAC-08` 仅返回固定角色，API 明确不提供角色新增/删除（无接口）；Web 不实现新增/删除角色，仅展示固定角色、成员分配、权限矩阵调整；不把 `A-RBAC-10` 只读 super_admin 变成可编辑 |
-| D-02 | `web_2` “导出台账”；`web_3` “导出预约数据”；`web_4` “导出借用记录”等 | 原型有导出按钮 | 第四阶段后台 API 未提供导出接口，需求提及导出但当前正式接口无对应 `A-*`；Web 架构不伪造下载/客户端聚合导出；需确认后续正式 API 变更，不在本次实现导出 |
+| D-01 | `web_14` “新增/编辑系统角色”“删除角色”“保存角色”；`web_6` 角色管理相关 | 原型显示“新增系统角色”、删除角色弹窗及“新增/编辑”动作等，像可自定义角色 | **【2026-12-19 最终拍板】** 以 DB/API 固定五类角色基线为准，`A-RBAC-08` 仅返回固定角色，不提供角色新增/删除接口；Web 端隐藏新增/删除角色弹窗，仅展示固定角色、成员分配与权限矩阵调整（`super_admin` 权限矩阵只读全选） |
+| D-02 | `web_2` “导出台账”；`web_3` “导出预约数据”；`web_4` “导出借用记录”等 | 原型有导出按钮 | **【2026-12-19 最终拍板】** 本期不包含数据导出功能（107 个后台 API 无导出接口），开发时隐藏原型中的导出按钮、不伪造客户端导出；如需导出留待二期正式变更 |
 | D-03 | `web_13` “预览效果”；`web_12/web_13` 结构化“关联馆藏标本”卡片/选择区 | 原型显示文章预览和关联标本 | 第四阶段无预览接口；`A-ART` 明确禁止提交关联标本字段，数据库无文章-标本关联；Web 不显示/不实现这些字段或伪造功能；正文只按 API `content` 展示/编辑，关联标本以普通文字为准 |
 | D-04 | `web_19` “团体预约（生态2301班）”、`web_3/web_4` 团体相关提示/字段 | 预约原型显示团体类型/团体人数 | 正式需求/数据库/API 不区分个人/团体预约，无团体类型字段；只展示/提交 `party_size`、联系人等既有字段；`A-VIS-06` 到馆人数规则按 `party_size` |
-| D-05 | `web_6` 用户身份显示“在校学生”、`web_22` 专业/学院等示例 | 原型出现“专业”“生态学”等静态示例，身份展示中文可能不一致 | 数据库 `users` 只有 `college` 无专业字段；`identity_type` 固定 `student/teacher/other_campus` 中文分别“学生/教师/校外人员”；不新增专业/专业后台字段，展示按接口 `identity_type_label` |
+| D-05 | `web_6` 用户身份显示“在校学生”、`web_22` 专业/学院等示例 | 原型出现“专业”“生态学”等静态示例，身份展示中文可能不一致 | 数据库 `users` 只有 `college` 无专业字段；`identity_type` 固定 `student/teacher/other_campus`，中文统一为**“学生/教师/其他校园人员”**（对齐需求文档与原型）；不新增专业字段，展示以接口 `identity_type_label` 为准 |
 | D-06 | `web_12` 借出/归还弹窗、`web_19`/`web_20` 等 | 原型有“确认借出并扣减库存”等静态演示数值、文案；个别示例包括团体/历史超量 | API 契约状态/数量/库存以真实服务端响应为准；原型数字是演示示例不作硬编码、参考业务语义，实际公式/上限由 API（如 40903/42205、40906、42207）判定；借出/返还展示 `actual_quantity/remaining/status` 字段 |
 | D-07 | `web_21` 到场操作/活动报名名单 | 原型可能直接展示操作按钮 | 正式 API 要求仅已通过且活动结束后可登记 `attended/no_show`，`attended/no_show` 均保留占用；Web 按钮按状态+权限+接口返回显示，不用静态按钮模拟不可用状态 |
 | D-08 | `web_17` 修改密码提示与会话过期 | 原型为通用异常状态集；无完整登录检查接口行为 | 修改密码实际调用 `A-AUTH-04` 三字段；会话过期由 40101 全局处理；403 由 40301/40303 后端最终校验；原型中静态 403 文案不是业务权限表 |

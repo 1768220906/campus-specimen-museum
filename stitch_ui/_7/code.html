@@ -195,7 +195,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex-1 flex flex-col gap-gutter-xs min-w-0">
           <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">SP-PLT-0108</span>
           <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">银杏腊叶标本</h2>
-          <span id="stock-hint" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">当前可借库存：4 件</span>
+          <span id="stock-hint" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">当前可借库存：3 件</span>
         </div>
         <a href="../mp-specimens/Specimens.html" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">更换</a>
       </section>
@@ -220,7 +220,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center justify-between py-gutter-sm border-y border-light-outline-variant">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">申请借用数量</span>
-            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">上限 4 件</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">上限 3 件</span>
           </div>
           <div class="inline-flex items-center gap-gutter-md">
             <button id="btn-qty-minus" type="button" aria-label="减少借用数量" class="w-8 h-8 rounded-full bg-light-surface-container border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface">
@@ -323,7 +323,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (qty > 1) { qty--; qtyEl.textContent = qty; footerSummary.textContent = '借用 ' + qty + ' 件 · 7 天'; showAlert(''); }
       });
       document.getElementById('btn-qty-plus').addEventListener('click', function () {
-        if (qty >= 4) { showAlert('申请数量超出当前可借库存（余 4 件），请调整数量。'); return; }
+        if (qty >= 3) { showAlert('申请数量超出当前可借库存（余 3 件），请调整数量。'); return; }
         qty++; qtyEl.textContent = qty; footerSummary.textContent = '借用 ' + qty + ' 件 · 7 天'; showAlert('');
       });
 
@@ -339,10 +339,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               : 'borrow-demo-btn shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm';
           });
           if (mode === 'normal') {
-            stockHint.textContent = '当前可借库存：4 件';
+            stockHint.textContent = '当前可借库存：3 件';
             showAlert('');
           } else if (mode === 'overstock') {
-            showAlert('申请借用数量（5 件）超过当前可借库存（4 件），无法提交。');
+            showAlert('申请借用数量（4 件）超过当前可借库存（3 件），无法提交。');
           } else if (mode === 'baddate') {
             showAlert('预计归还日期不可早于预计借用日期，请重新选择日期。');
           } else if (mode === 'unborrowable') {

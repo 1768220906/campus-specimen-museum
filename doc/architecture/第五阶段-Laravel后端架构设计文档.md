@@ -574,12 +574,12 @@ flowchart TD
 - **实际借出登记** `A-BRW-07`（幂等键）：
   1. `beginTransaction`，**先锁借用申请 `specimen_borrowings` → 再锁标本 `specimens`**；
   2. 校验状态 `pending_lend`、尚无对应 `specimen_borrowing_lends`（唯一 `borrowing_id`）；`actual_quantity>0`，`actual_quantity <= request_quantity`，且 `actual_quantity <= specimens.available_quantity`；不满足 `40903/42205`（状态 `40901`）；
-  3. 插入实际借出（`actual_quantity`、`lent_at`、经办人、remarks），调用 Inventory（同一 tx）`available −N`/`borrowed +N` + 两条 `borrow_out` 流水；申请状态改 `borrowed`；写操作日志；
+  3. 插入实际借出（`actual_quantity`、`lent_at`、经办人、`remark`），调用 Inventory（同一 tx）`available −N`/`borrowed +N` + 两条 `borrow_out` 流水；申请状态改 `borrowed`；写操作日志；
   4. 校验库存恒等式/流水双行、提交；幂等重试回同结果，return 失败整体回滚。不存在“审核通过即扣库存”。
 - **归还验收** `A-BRW-08`（幂等键）：
   1. 事务先锁 `specimen_borrowings`（校验状态 `borrowed/partially_returned`）→再锁 `specimens`；
   2. 计算剩余未还=`actual_quantity − SUM(good_quantity + damaged_quantity + lost_quantity)`（read from `specimen_borrowing_returns` under logical domain），校验本次三类合计 >0 且 ≤剩余，超 `40906`；损坏/丢失>0 要求 `anomaly_note` 非空（`42207`）；
-  3. 插入 `specimen_borrowing_returns`；按好/损/失每个>0在**同一事务**调用 Inventory 更新 borrowed/available/abnormal/total 四计数并按类型生成完整流水组（好可用 `return_good`、坏 `return_damaged`、丢 `return_lost`，各自 `operation_no`，共享 `return_id`）；坏创建 `specimen_inventory_anomalies` (`damaged + pending_repair`, `reason=anomaly_note` 拆分，处理字段 NULL)，丢创建 `lost + registered`（处理字段 NULL，reason必填）；更新申请状态：仍有未还 `partially_returned`，否则 `returned`；记录归还验收经办/时间；操作日志；
+  3. 插入 `specimen_borrowing_returns`；按好/损/失每个>0在**同一事务**调用 Inventory 更新 borrowed/available/abnormal/total 四计数并按类型生成完整流水组（好可用 `return_good`、坏 `return_damaged`、丢 `return_lost`，各自 `operation_no`，共享 `borrowing_return_id`）；坏创建 `specimen_inventory_anomalies` (`damaged + pending_repair`, `reason=anomaly_note` 拆分，处理字段 NULL)，丢创建 `lost + registered`（处理字段 NULL，reason必填）；更新申请状态：仍有未还 `partially_returned`，否则 `returned`；记录归还验收经办/时间；操作日志；
   4. 校验恒等式/每类流水完整、提交；全部完成状态 `returned` 时事务提交后生成 `return_completed` 通知（失败不回滚）。`actual_quantity` 不改，后续剩余从返回历史计算；不引入归还汇总冗余字段；归还记录不存 `total`。
 - **异常后续**：只针对损坏 `pending_repair` 可 `A-INV-08` 修复（`abnormal_pending−N/available+N`、`repaired`、处理三字段）+`A-INV-09` 报废（`abnormal_pending−N/total−N`、`scrapped`+三字段）；丢失 `registered` 无修复/报废动作且不计异常待处理计数；状态非法 `40907`、幂等重放不重复改库存。
 - **逾期**：非独立状态；Service/查询输出由当前日期（Asia/Shanghai）、`expected_return_date` 晚于、状态 `borrowed/partially_returned`、剩余未还>0 实时派生 `is_overdue`；定时只发首次提醒，状态前后端不改；并发重复归还由锁申请+幂等键+DB唯一/CHECK兜底。
@@ -642,7 +642,7 @@ flowchart TD
 
 ### 8.1 Eloquent 与查询规范
 
-- 31 个模型与真实表映射（第三阶段 9.3 列名与关系）；foreign keys、model `$fillable` 仅白名单可写字段（请求白名单再映射；防 mass assignment）；`casts` 布尔/int/date、JSONB detail 数组、notice/enum cast 和 date/timestamp 统一；`SoftDeletes` 仅 specimens/articles/activities/announcements/banners/visit_closed_dates；`system_settings` 单行 PK 不递增；attachment 使用 `uploaded_at` 无 cre/upd 模型；
+- 31 个模型与真实表映射（见第三阶段第 5 章数据字典与第 6 章汇总清单列名与关系）；foreign keys、model `$fillable` 仅白名单可写字段（请求白名单再映射；防 mass assignment）；`casts` 布尔/int/date、JSONB detail 数组、notice/enum cast 和 date/timestamp 统一；`SoftDeletes` 仅 specimens/articles/activities/announcements/banners/visit_closed_dates；`system_settings` 单行 PK 不递增；attachment 使用 `uploaded_at` 无 cre/upd 模型；
 - 需预加载：relation `with`/`load` 避免 N+1；列表分页用 query builder 投影+必要时 `with`，详情的图集/历次归还/异常不无界拉全表（按既有接口返回范围/分页）；统计使用 SELECT 聚合 `COUNT/SUM`，不要拉实体后循环；
 - raw SQL 仅必要的 `FOR UPDATE`/复杂聚合/`on conflict`；表名/列名/criteria 全部代码内白名单，不拼用户输入；所有值参数绑定（Eloquent/Query Builder default）；ILIKE escapes `%/_` 防止用户模糊通配；禁止 `DB::raw` 包含请求 sort/field 原文；PostgreSQL `lockForUpdate` 中不对 aggregate 做不存在的行锁（例如无活动的行分析）。
 - **事务要求**：关键写 Service 内通过 Laravel DB transaction 包裹（`DB::transaction(..., attempts)` 仅用于可安全重试的 deadlock/序列错误，业务异常不重试）；手动begin/commit容易漏 rollback，优先 closure；事务内无外部 HTTP/文件存储删除/队列 dispatch；异常抛回/转 ApiException、数据库异常记录后回滚。隔离级别以 PostgreSQL 默认 Read Committed + 显式锁保证本项目关键路径（需 SERIALIZABLE 时仅在测试证明必要，不在当前未确认引入全局改隔离）。
@@ -921,7 +921,13 @@ flowchart TD
 
 Laravel RESTful API/PostgreSQL/Sanctum；React + shadcn/ui Web；微信原生小程序；31 张表/158 API 及详细契约；双账号模型+`mini_user`/`admin` Token；五固定角色/不增删角色/超管保护；库存恒等式与实际出借才扣库存；预约/报名占位拒绝取消释放；并发锁、幂等都列在 API 文档；浏览量30分钟去重仅标本/文章，公告每次累计，不建事件表；提醒按部署默认模板 24 小时配置，首次逾期一次；前端静态协议页；无群发/订阅消息/支付/AI/AR/3D/二维码；无新导出/预览/关联标本/角色定制扩展。
 
-### 16.2 技术待确认项（推荐方案+理由，不冒充已定稿）
+### 16.2 技术待确认项与开发期默认基线裁决
+
+> **2026-12-19 开发前最终总审查收口裁决**：为确保第六阶段可立即启动本地开发与联调，同时保持生产/CloudBase 部署弹性，对下表核心工程项冻结**开发期默认基线**：
+> - **数据库版本与仓库结构**：PostgreSQL **16+**（配合 PHP 8.3+ / Laravel 13）；项目采用 **单仓 Monorepo**（`backend/`、`web-admin/`、`miniprogram/`、`doc/`、`stitch_ui/`）。
+> - **开发期默认驱动**：普通 Cache 使用 `database`（或本地 `redis`）；独立幂等存储使用独立前缀/专用 `database` cache 表（与普通缓存清理隔离，不新增业务表，生产可平滑切换独立 Redis）；Queue 开发期默认 `database`（单测/快速调试可用 `sync`）；文件存储开发期采用本地 `public` 盘（公共图片）+ 本地 `local` 私有盘（借用证明，走 Laravel 10 分钟临时签名路由 `URL::temporarySignedRoute`），生产可平滑切换 S3/OSS 适配器。
+> - **正文 `content` 格式（`BE-Q10`）**：全栈统一为 **受限安全 HTML**——Web 后台使用基础排版编辑器，后端入库前执行严格白名单 HTML 清洗（防 XSS，剥离 `script/iframe/on*` 等危险标签与属性），小程序端使用 `<rich-text>` 安全渲染。
+> - **初始超级管理员与测试短信**：通过受控 `InitialAdminSeeder` 读取 `.env`（`INIT_ADMIN_USERNAME` / `INIT_ADMIN_PASSWORD`，默认 `must_change_password=true`）初始化；仅 `APP_ENV=local` 允许短信日志/固定测试码模式，非本地环境严禁开启。
 
 | 编号 | 待确认问题 | 推荐方案与理由 | 影响/不采用备选 |
 |---|---|---|---|

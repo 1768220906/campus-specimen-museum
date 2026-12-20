@@ -5,6 +5,9 @@ return [
 
     'private_url_ttl_minutes' => (int) env('PRIVATE_URL_TTL_MINUTES', 10),
 
+    'public_disk' => env('MUSEUM_PUBLIC_DISK', 'public'),
+    'private_disk' => env('MUSEUM_PRIVATE_DISK', 'local'),
+
     'wechat' => [
         'app_id' => env('WECHAT_APPID', ''),
         'app_secret' => env('WECHAT_APP_SECRET', ''),

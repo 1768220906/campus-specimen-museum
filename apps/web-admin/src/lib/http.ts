@@ -235,8 +235,11 @@ function handleAuthFailure(code: number, message?: string): void {
 /* ------------------------------------------------------------------
  * Axios instance
  * ------------------------------------------------------------------ */
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') || '/api/v1/admin';
+
 export const http = axios.create({
-  baseURL: '/api/v1/admin',
+  baseURL: API_BASE_URL,
   timeout: 30000,
   headers: {
     Accept: 'application/json',

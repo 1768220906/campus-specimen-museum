@@ -675,7 +675,7 @@ class SpecimenController extends Controller
             return $path;
         }
 
-        return Storage::disk('public')->url($path);
+        return Storage::disk((string) config('museum.public_disk', 'public'))->url($path);
     }
 
     private function isoDate(mixed $value): ?string

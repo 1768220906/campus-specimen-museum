@@ -536,7 +536,7 @@ class BorrowingController extends Controller
             abort(404);
         }
 
-        $disk = Storage::disk('local');
+        $disk = Storage::disk((string) config('museum.private_disk', 'local'));
         if (! $disk->exists($att->file_path)) {
             abort(404);
         }

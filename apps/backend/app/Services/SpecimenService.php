@@ -735,7 +735,7 @@ class SpecimenService
                     $filename = Str::random(40).'.'.$extension;
                     $directory = "specimens/{$specimenId}/images";
 
-                    $path = Storage::disk('public')->putFileAs($directory, $uploaded, $filename);
+                    $path = Storage::disk((string) config('museum.public_disk', 'public'))->putFileAs($directory, $uploaded, $filename);
                     if (! is_string($path) || $path === '') {
                         throw ApiException::fromCode(ErrorCode::INTERNAL_ERROR, '图片保存失败');
                     }
@@ -780,7 +780,7 @@ class SpecimenService
             });
         } catch (Throwable $exception) {
             foreach ($storedPaths as $path) {
-                Storage::disk('public')->delete($path);
+                Storage::disk((string) config('museum.public_disk', 'public'))->delete($path);
             }
             throw $exception;
         }
@@ -944,7 +944,7 @@ class SpecimenService
         });
 
         if (is_string($result['path']) && $result['path'] !== '') {
-            Storage::disk('public')->delete($result['path']);
+            Storage::disk((string) config('museum.public_disk', 'public'))->delete($result['path']);
         }
 
         return $result['response'];
@@ -1054,7 +1054,7 @@ class SpecimenService
             return null;
         }
 
-        return Storage::disk('public')->url($path);
+        return Storage::disk((string) config('museum.public_disk', 'public'))->url($path);
     }
 
     private function nullableString(mixed $value): ?string

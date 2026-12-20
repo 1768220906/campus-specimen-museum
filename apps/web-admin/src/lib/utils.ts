@@ -76,7 +76,8 @@ export function formatDate(
 
 /**
  * Resolve a media path (stored path or absolute URL) into a browser-usable URL.
- * Relative paths are served from Laravel's public storage disk (`/storage/...`).
+ * Relative paths are served from Laravel's public storage disk (`/storage/...`)
+ * or the configured backend origin (`VITE_MEDIA_BASE_URL`).
  */
 export function resolveMediaUrl(path?: string | null): string {
   if (!path) {
@@ -97,12 +98,17 @@ export function resolveMediaUrl(path?: string | null): string {
     return value;
   }
 
+  const mediaBase = import.meta.env.VITE_MEDIA_BASE_URL?.trim().replace(/\/+$/, '') || '';
+
   if (value.startsWith('/')) {
+    if (mediaBase && (value.startsWith('/storage/') || value.startsWith('/api/v1/media/'))) {
+      return `${mediaBase}${value}`;
+    }
     return value;
   }
 
   const normalized = value.replace(/^storage\//i, '').replace(/^\/+/, '');
-  return `/storage/${normalized}`;
+  return `${mediaBase}/storage/${normalized}`;
 }
 
 /**

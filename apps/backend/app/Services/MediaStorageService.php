@@ -55,7 +55,8 @@ class MediaStorageService
 
         $directory = $this->normalizeDirectory($directory, 'uploads/images');
         $filename = Str::uuid()->toString().'.'.$this->extensionForMime($mimeType);
-        $storedPath = Storage::disk('public')->putFileAs($directory, $file, $filename);
+        $publicDisk = (string) config('museum.public_disk', 'public');
+        $storedPath = Storage::disk($publicDisk)->putFileAs($directory, $file, $filename);
 
         if (! is_string($storedPath) || $storedPath === '') {
             throw ApiException::fromCode(ErrorCode::INVALID_FILE, '图片上传失败');
@@ -63,7 +64,7 @@ class MediaStorageService
 
         return [
             'path' => $storedPath,
-            'url' => Storage::disk('public')->url($storedPath),
+            'url' => Storage::disk($publicDisk)->url($storedPath),
             'mime_type' => $mimeType,
             'size' => (int) $file->getSize(),
         ];
@@ -86,14 +87,15 @@ class MediaStorageService
 
         $directory = $this->normalizeDirectory($directory, 'borrowing-attachments');
         $filename = Str::uuid()->toString().'.'.$this->extensionForMime($mimeType);
-        $storedPath = Storage::disk('local')->putFileAs($directory, $file, $filename);
+        $privateDisk = (string) config('museum.private_disk', 'local');
+        $storedPath = Storage::disk($privateDisk)->putFileAs($directory, $file, $filename);
 
         if (! is_string($storedPath) || $storedPath === '') {
             throw ApiException::fromCode(ErrorCode::INVALID_FILE, '附件上传失败');
         }
 
         return [
-            'disk' => 'local',
+            'disk' => $privateDisk,
             'path' => $storedPath,
             'mime_type' => $mimeType,
             'size' => (int) $file->getSize(),

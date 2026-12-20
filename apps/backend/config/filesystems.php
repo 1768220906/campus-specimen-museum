@@ -60,6 +60,34 @@ return [
             'report' => false,
         ],
 
+        'cloudbase_pg_public' => [
+            'driver' => 'cloudbase_pg',
+            'base_url' => env(
+                'CLOUDBASE_STORAGE_BASE_URL',
+                'https://'.env('CLOUDBASE_ENV_ID', '').'.api.tcloudbasegateway.com/v1/storages',
+            ),
+            'bucket' => env('CLOUDBASE_STORAGE_BUCKET', 'campus-specimen-museum'),
+            'api_key' => env('CLOUDBASE_API_KEY', ''),
+            'key_prefix' => env('CLOUDBASE_STORAGE_PUBLIC_PREFIX', 'public'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/api/v1/media',
+            'timeout' => (int) env('CLOUDBASE_STORAGE_TIMEOUT', 30),
+            'throw' => true,
+        ],
+
+        'cloudbase_pg_private' => [
+            'driver' => 'cloudbase_pg',
+            'base_url' => env(
+                'CLOUDBASE_STORAGE_BASE_URL',
+                'https://'.env('CLOUDBASE_ENV_ID', '').'.api.tcloudbasegateway.com/v1/storages',
+            ),
+            'bucket' => env('CLOUDBASE_STORAGE_BUCKET', 'campus-specimen-museum'),
+            'api_key' => env('CLOUDBASE_API_KEY', ''),
+            'key_prefix' => env('CLOUDBASE_STORAGE_PRIVATE_PREFIX', 'private'),
+            'url' => '',
+            'timeout' => (int) env('CLOUDBASE_STORAGE_TIMEOUT', 30),
+            'throw' => true,
+        ],
+
     ],
 
     /*

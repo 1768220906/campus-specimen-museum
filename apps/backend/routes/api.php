@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\BorrowingController as AdminBorrowingController;
+use App\Http\Controllers\InternalReminderController;
+use App\Http\Controllers\PublicMediaController;
 use App\Http\Controllers\User\ActivityController as UserActivityController;
 use App\Http\Controllers\User\AnnouncementController as UserAnnouncementController;
 use App\Http\Controllers\User\AuthController;
@@ -76,6 +78,15 @@ Route::prefix('borrowings')->middleware('auth.mini:required')->group(function ()
         ->whereNumber('id')
         ->whereNumber('attachmentId');
 });
+
+// Public Media Proxy for CloudBase PG Private Bucket (public/* prefix only)
+Route::get('media/{path}', [PublicMediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('api.v1.media.show');
+
+// Internal Scheduled Reminder Trigger (guarded by REMINDER_CRON_SECRET)
+Route::post('internal/reminders/run', [InternalReminderController::class, 'run'])
+    ->name('api.v1.internal.reminders.run');
 
 // Private Signed Borrowing Attachment Download (10-minute temporary signed URL)
 Route::get('private/borrowing-attachments/{attachment}', [AdminBorrowingController::class, 'downloadSignedAttachment'])

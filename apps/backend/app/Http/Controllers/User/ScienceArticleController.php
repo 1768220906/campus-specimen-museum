@@ -394,7 +394,7 @@ class ScienceArticleController
             return $path;
         }
 
-        return Storage::disk('public')->url(ltrim($path, '/'));
+        return Storage::disk((string) config('museum.public_disk', 'public'))->url(ltrim($path, '/'));
     }
 
     private function iso($value): ?string

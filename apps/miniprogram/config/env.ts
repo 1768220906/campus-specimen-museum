@@ -11,7 +11,7 @@ const DEVELOPMENT_CONFIG: EnvConfig = {
 };
 
 const PRODUCTION_CONFIG: EnvConfig = {
-  apiBaseUrl: 'https://museum.example.edu.cn/api/v1',
+  apiBaseUrl: 'https://campus-specimen-api-366572-12-1332033480.sh.run.tcloudbase.com/api/v1',
   timeout: 15000,
   debug: false,
 };
@@ -20,7 +20,7 @@ export function getEnvConfig(): EnvConfig {
   try {
     const accountInfo = wx.getAccountInfoSync();
     const envVersion = accountInfo?.miniProgram?.envVersion;
-    if (envVersion === 'release') {
+    if (envVersion === 'trial' || envVersion === 'release') {
       return PRODUCTION_CONFIG;
     }
   } catch {

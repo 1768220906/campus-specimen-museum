@@ -32,7 +32,7 @@
       duration="400"
       circular="{{banners.length > 1}}"
     >
-      <swiper-item wx:for="{{banners}}" wx:key="id">
+      <swiper-item wx:for="{{banners}}" wx:key="id" class="banner-swiper-item">
         <view class="banner-item" bindtap="onBannerTap" data-index="{{index}}">
           <image
             wx:if="{{item.image}}"

@@ -67,13 +67,13 @@ class SpecimenController extends Controller
             'page_size' => ['nullable', 'integer', 'min:1', 'max:100'],
             'category_id' => ['nullable', 'integer', 'min:1'],
             'keyword' => ['nullable', 'string', 'max:100'],
-            'borrowable' => ['nullable', Rule::in(['0', '1', 0, 1])],
+            'borrowable' => ['nullable', Rule::in(['0', '1', 0, 1, 'true', 'false', true, false])],
             'sort_by' => ['nullable', 'string', Rule::in(['default', 'created_at', 'view_count', 'name'])],
             'sort_order' => ['nullable', 'string', Rule::in(['asc', 'desc'])],
         ], [
             'sort_by.in' => '不支持的排序字段',
             'sort_order.in' => '不支持的排序方向',
-            'borrowable.in' => 'borrowable仅支持0或1',
+            'borrowable.in' => 'borrowable仅支持0、1、true或false',
         ]);
 
         $page = (int) ($validated['page'] ?? 1);
@@ -127,7 +127,7 @@ class SpecimenController extends Controller
             });
         }
 
-        if ((string) ($validated['borrowable'] ?? '') === '1') {
+        if ($this->toBool($validated['borrowable'] ?? false)) {
             $query->where('allow_borrow', true)
                 ->where('available_quantity', '>', 0);
         }
@@ -330,7 +330,7 @@ class SpecimenController extends Controller
             ->where('specimen_id', $specimen->id)
             ->exists();
 
-        $images = $specimen->images->map(static fn ($image): array => [
+        $images = $specimen->images->map(fn ($image): array => [
             'id' => (int) $image->id,
             'image_url' => $this->fileUrl($image->image_path),
             'sort_order' => (int) $image->sort_order,

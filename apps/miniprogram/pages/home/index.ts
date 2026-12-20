@@ -18,6 +18,7 @@ function toArray(value: any): any[] {
 }
 
 function extractCover(item: any): string {
+  if (item.cover_url) return item.cover_url;
   if (item.cover_image_url) return item.cover_image_url;
   if (item.cover_image) return item.cover_image;
   if (item.cover) return item.cover;
@@ -29,6 +30,7 @@ function extractCover(item: any): string {
       return first.image_url || first.url || first.path || '';
     }
   }
+  if (item.cover_image_path) return item.cover_image_path;
   return '';
 }
 

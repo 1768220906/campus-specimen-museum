@@ -66,11 +66,13 @@
 
 /* Banners */
 .banner-swiper {
-  margin-top: 24rpx;
+  margin: 24rpx -12rpx 0;
   height: 320rpx;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
+}
+
+.banner-swiper-item {
+  box-sizing: border-box;
+  padding: 0 12rpx;
 }
 
 .banner-item {
@@ -80,6 +82,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   background-color: #0E5A3C;
+  box-shadow: var(--shadow-card);
 }
 
 .banner-image {

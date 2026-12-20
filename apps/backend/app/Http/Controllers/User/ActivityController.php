@@ -10,6 +10,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Throwable;
 
@@ -65,8 +66,17 @@ class ActivityController extends Controller
         ]);
 
         $paginator = $this->activityService->listPublishedActivities($validated);
+        $data = $this->paginatedData($paginator);
+        foreach ($data['items'] as &$item) {
+            if (is_array($item) && array_key_exists('cover_url', $item)) {
+                $item['cover_url'] = $this->fileUrl(
+                    is_string($item['cover_url']) ? $item['cover_url'] : null,
+                );
+            }
+        }
+        unset($item);
 
-        return $this->success($this->paginatedData($paginator));
+        return $this->success($data);
     }
 
     /**
@@ -79,6 +89,11 @@ class ActivityController extends Controller
 
         $data = $this->activityService->getPublishedActivity($activityId, $user);
         $data['is_registered'] = $data['my_registration'] !== null;
+        if (array_key_exists('cover_url', $data)) {
+            $data['cover_url'] = $this->fileUrl(
+                is_string($data['cover_url']) ? $data['cover_url'] : null,
+            );
+        }
 
         return $this->success($data);
     }
@@ -213,6 +228,19 @@ class ActivityController extends Controller
             'message' => $message,
             'data' => $data,
         ]);
+    }
+
+    private function fileUrl(?string $path): ?string
+    {
+        if ($path === null || trim($path) === '') {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+
+        return Storage::disk('public')->url($path);
     }
 
     private function toIso8601(mixed $value): ?string

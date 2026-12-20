@@ -43,19 +43,66 @@ class PublicController
             ->limit(5)
             ->get();
 
+        $specimenImageOrder = static function ($query): void {
+            $query->orderByDesc('is_cover')
+                ->orderBy('sort_order')
+                ->orderBy('id');
+        };
+
+        $specimenRelations = [
+            'category',
+            'images' => $specimenImageOrder,
+        ];
+
         $hotSpecimens = Specimen::query()
+            ->with($specimenRelations)
             ->where('display_status', 'published')
             ->orderByDesc('view_count')
             ->orderByDesc('id')
             ->limit(6)
-            ->get();
+            ->get()
+            ->map(function (Specimen $specimen): array {
+                $cover = $specimen->images->first();
+                $coverUrl = $this->fileUrl($cover?->image_path);
+                $categoryName = $specimen->category?->name;
+
+                return array_merge($specimen->toArray(), [
+                    'category_name' => $categoryName,
+                    'category' => [
+                        'id' => (int) $specimen->category_id,
+                        'name' => $categoryName,
+                    ],
+                    'cover_url' => $coverUrl,
+                    'cover_image_url' => $coverUrl,
+                ]);
+            })
+            ->values()
+            ->all();
 
         $latestSpecimens = Specimen::query()
+            ->with($specimenRelations)
             ->where('display_status', 'published')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit(6)
-            ->get();
+            ->get()
+            ->map(function (Specimen $specimen): array {
+                $cover = $specimen->images->first();
+                $coverUrl = $this->fileUrl($cover?->image_path);
+                $categoryName = $specimen->category?->name;
+
+                return array_merge($specimen->toArray(), [
+                    'category_name' => $categoryName,
+                    'category' => [
+                        'id' => (int) $specimen->category_id,
+                        'name' => $categoryName,
+                    ],
+                    'cover_url' => $coverUrl,
+                    'cover_image_url' => $coverUrl,
+                ]);
+            })
+            ->values()
+            ->all();
 
         $upcomingActivities = Activity::query()
             ->where('publish_status', 'published')
@@ -63,7 +110,17 @@ class PublicController
             ->orderBy('start_at')
             ->orderBy('id')
             ->limit(5)
-            ->get();
+            ->get()
+            ->map(function (Activity $activity): array {
+                $coverUrl = $this->fileUrl($activity->cover_image_path);
+
+                return array_merge($activity->toArray(), [
+                    'cover_url' => $coverUrl,
+                    'cover_image_url' => $coverUrl,
+                ]);
+            })
+            ->values()
+            ->all();
 
         return ApiResponse::success([
             'museum' => $museum,

@@ -4,6 +4,7 @@ namespace Tests\Feature\Batch1;
 
 use App\Models\AdminUser;
 use App\Models\Role;
+use App\Models\SpecimenImage;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -209,5 +210,85 @@ class Batch1CoreApisTest extends TestCase
             ->getJson("/api/v1/specimens/{$spId}")
             ->assertStatus(200)
             ->assertJsonPath('data.view_count', 2);
+    }
+
+    public function test_specimen_list_borrowable_and_detail_with_images(): void
+    {
+        $adminToken = $this->createSuperAdminToken();
+
+        $catRes = $this->withHeader('Authorization', 'Bearer '.$adminToken)
+            ->postJson('/api/v1/admin/specimen-categories', [
+                'name' => '植物标本',
+                'code' => 'plant',
+                'sort_order' => 1,
+                'is_enabled' => true,
+            ]);
+        $catRes->assertStatus(200)->assertJsonPath('code', 200);
+        $catId = $catRes->json('data.id');
+
+        // Borrowable specimen with available stock
+        $borrowableRes = $this->withHeader('Authorization', 'Bearer '.$adminToken)
+            ->postJson('/api/v1/admin/specimens', [
+                'specimen_code' => 'SP-2026-0101',
+                'name' => '可借用标本',
+                'scientific_name' => 'Ginkgo biloba',
+                'category_id' => $catId,
+                'allow_borrow' => true,
+                'initial_quantity' => 2,
+            ]);
+        $borrowableRes->assertStatus(200)->assertJsonPath('code', 200);
+        $borrowableId = $borrowableRes->json('data.id');
+
+        // Non-borrowable specimen
+        $nonBorrowableRes = $this->withHeader('Authorization', 'Bearer '.$adminToken)
+            ->postJson('/api/v1/admin/specimens', [
+                'specimen_code' => 'SP-2026-0102',
+                'name' => '不可借用标本',
+                'scientific_name' => 'Ginkgo biloba',
+                'category_id' => $catId,
+                'allow_borrow' => false,
+                'initial_quantity' => 2,
+            ]);
+        $nonBorrowableRes->assertStatus(200)->assertJsonPath('code', 200);
+
+        foreach ([$borrowableId, $nonBorrowableRes->json('data.id')] as $id) {
+            $this->withHeader('Authorization', 'Bearer '.$adminToken)
+                ->patchJson("/api/v1/admin/specimens/{$id}/status", ['display_status' => 'published'])
+                ->assertStatus(200)
+                ->assertJsonPath('code', 200);
+        }
+
+        $this->flushHeaders();
+        $listRes = $this->getJson('/api/v1/specimens?page=1&page_size=10&borrowable=true');
+        $listRes->assertStatus(200)
+            ->assertJsonPath('code', 200)
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.id', $borrowableId)
+            ->assertJsonPath('data.items.0.borrowable', true);
+
+        // Detail returns images with image_url when specimen has image records
+        SpecimenImage::query()->create([
+            'specimen_id' => $borrowableId,
+            'image_path' => 'specimens/test-cover.jpg',
+            'original_name' => 'test-cover.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size_bytes' => 1024,
+            'sort_order' => 0,
+            'is_cover' => true,
+        ]);
+
+        $this->flushHeaders();
+        $detailRes = $this->getJson("/api/v1/specimens/{$borrowableId}");
+        $detailRes->assertStatus(200)
+            ->assertJsonPath('code', 200)
+            ->assertJsonCount(1, 'data.images')
+            ->assertJsonStructure([
+                'data' => [
+                    'images' => [
+                        ['id', 'image_url'],
+                    ],
+                ],
+            ]);
+        $this->assertNotEmpty($detailRes->json('data.images.0.image_url'));
     }
 }

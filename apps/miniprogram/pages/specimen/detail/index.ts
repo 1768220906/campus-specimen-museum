@@ -71,7 +71,13 @@ Page({
         .filter((url: string) => Boolean(url));
       if (!images.length) {
         const cover = pickImageUrl(
-          raw.cover_image_url || raw.cover_image || raw.cover || raw.image_url || ''
+          raw.cover_url ||
+            raw.cover_image_url ||
+            raw.cover_image ||
+            raw.cover ||
+            raw.image_url ||
+            raw.cover_image_path ||
+            ''
         );
         if (cover) images = [cover];
       }

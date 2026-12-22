@@ -1,4 +1,6 @@
-FROM php:8.4-fpm-bookworm
+ARG IMAGE_PREFIX=docker.io/library/
+FROM ${IMAGE_PREFIX}composer:2 AS composer_bin
+FROM ${IMAGE_PREFIX}php:8.4-fpm-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1 \
@@ -36,7 +38,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer_bin /usr/bin/composer /usr/bin/composer
 
 # PHP production defaults and upload limits
 RUN { \

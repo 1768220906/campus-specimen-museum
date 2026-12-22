@@ -11,7 +11,7 @@ const DEVELOPMENT_CONFIG: EnvConfig = {
 };
 
 const PRODUCTION_CONFIG: EnvConfig = {
-  apiBaseUrl: 'https://campus-specimen-api-366572-12-1332033480.sh.run.tcloudbase.com/api/v1',
+  apiBaseUrl: 'http://47.109.155.128/api/v1',
   timeout: 15000,
   debug: false,
 };
